@@ -1799,7 +1799,12 @@ if (!class_exists('RBFW_Woocommerce')) {
                 $rbfw_pickup_point         = $validated_pickup_point;
                 $rbfw_dropoff_point        = $validated_dropoff_point;
                 $rbfw_duration_md       = isset( $sd_input_data_sabitized['rbfw_duration_md'] ) ? $sd_input_data_sabitized['rbfw_duration_md'] : '';
-                $rbfw_enable_time_slot     = isset( $sd_input_data_sabitized['rbfw_enable_time_slot'] ) ? $sd_input_data_sabitized['rbfw_enable_time_slot'] : 'off';
+                // Derive time-slot mode from the item's server-side setting so a client
+                // cannot bypass Count Extra Day by sending rbfw_enable_time_slot=yes or
+                // omitting it. Date-only search bookings may still force 'no' on items
+                // that enable a time picker.
+                $posted_time_slot          = isset( $sd_input_data_sabitized['rbfw_enable_time_slot'] ) ? $sd_input_data_sabitized['rbfw_enable_time_slot'] : '';
+                $rbfw_enable_time_slot     = ( 'yes' === $rbfw_enable_time_picker && 'no' !== $posted_time_slot ) ? 'yes' : 'no';
                 $duration_price_info       = rbfw_md_duration_price_calculation( $rbfw_id, $pickup_datetime, $dropoff_datetime, $start_date, $end_date, $start_time, $end_time, $rbfw_enable_time_slot );
 
                 $duration_price_individual = $duration_price_info['duration_price'];

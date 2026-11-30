@@ -192,7 +192,9 @@ if ( ! class_exists( 'RBFW_BikeCarMd_Function' ) ) {
             $rbfw_service_price = isset($_POST['rbfw_service_price']) ? floatval(sanitize_text_field(wp_unslash($_POST['rbfw_service_price']))) : 0;
             $rbfw_management_price = isset($_POST['rbfw_management_price'])?floatval(sanitize_text_field(wp_unslash($_POST['rbfw_management_price']))):0;
 
-            $rbfw_enable_time_slot = isset($_POST['rbfw_enable_time_slot'])?sanitize_text_field(wp_unslash($_POST['rbfw_enable_time_slot'])):'no';
+            $item_time_picker      = get_post_meta( $post_id, 'rbfw_enable_time_picker', true );
+            $posted_time_slot      = isset( $_POST['rbfw_enable_time_slot'] ) ? sanitize_text_field( wp_unslash( $_POST['rbfw_enable_time_slot'] ) ) : '';
+            $rbfw_enable_time_slot = ( 'yes' === $item_time_picker && 'no' !== $posted_time_slot ) ? 'yes' : 'no';
 
             /* Per-value variation surcharge for the live multi-day total. Priced
                against the booked duration units (months/weeks/days/hours) so a
@@ -412,7 +414,9 @@ if ( ! class_exists( 'RBFW_BikeCarMd_Function' ) ) {
             $rbfw_multi_item_price = isset($_POST['rbfw_duration_price'])?floatval(sanitize_text_field(wp_unslash($_POST['rbfw_duration_price']))):'';
             $rbfw_service_category_price = isset($_POST['rbfw_service_category_price'])?floatval(sanitize_text_field(wp_unslash($_POST['rbfw_service_category_price']))):'';
 
-            $rbfw_enable_time_slot = isset($_POST['rbfw_enable_time_slot'])?sanitize_text_field(wp_unslash($_POST['rbfw_enable_time_slot'])):'no';
+            $item_time_picker      = get_post_meta( $post_id, 'rbfw_enable_time_picker', true );
+            $posted_time_slot      = isset( $_POST['rbfw_enable_time_slot'] ) ? sanitize_text_field( wp_unslash( $_POST['rbfw_enable_time_slot'] ) ) : '';
+            $rbfw_enable_time_slot = ( 'yes' === $item_time_picker && 'no' !== $posted_time_slot ) ? 'yes' : 'no';
 
             $max_available_qty = rbfw_get_multi_items_available_qty($post_id, $start_date, $end_date,'',$pickup_datetime,$dropoff_datetime,$rbfw_enable_time_slot);
 
