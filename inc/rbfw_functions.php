@@ -2463,6 +2463,52 @@ function rbfw_timely_available_quantity_updated( $post_id, $start_date, $start_t
 		return array();
 	}
 
+	/**
+	 * Per-item Multi-Day Price Saver (MDS) rates for a Multiple Items rental
+	 * given the booking duration in days.
+	 *
+	 * @param int $post_id    Multiple Items rental.
+	 * @param int $total_days Booking duration in days (minimum 1).
+	 * @return array item_name => [ 'hourly_price' => float, ... ] holding only the
+	 *               rates the matching MDS rule actually sets; [] if no rule matches.
+	 */
+	function rbfw_mi_mds_prices( $post_id, $total_days ) {
+		if ( ! function_exists( 'is_plugin_active' ) || ! is_plugin_active( 'multi-day-price-saver-addon-for-wprently/additional-day-price.php' ) ) {
+			return array();
+		}
+		$rules      = get_post_meta( $post_id, 'rbfw_multiple_items_mds', true );
+		$total_days = max( 1, absint( $total_days ) );
+		if ( empty( $rules ) || ! is_array( $rules ) ) {
+			return array();
+		}
+		foreach ( $rules as $rule ) {
+			if ( empty( $rule['item_prices'] ) || ! is_array( $rule['item_prices'] ) ) {
+				continue;
+			}
+			$start_day = isset( $rule['start_day'] ) ? absint( $rule['start_day'] ) : 0;
+			$end_day   = isset( $rule['end_day'] ) ? absint( $rule['end_day'] ) : 0;
+			if ( $start_day <= 0 || $total_days < $start_day ) {
+				continue;
+			}
+			if ( $end_day > 0 && $total_days > $end_day ) {
+				continue;
+			}
+			$prices = array();
+			foreach ( $rule['item_prices'] as $row ) {
+				if ( empty( $row['item_name'] ) ) {
+					continue;
+				}
+				foreach ( array( 'hourly_price', 'daily_price', 'weekly_price', 'monthly_price' ) as $key ) {
+					if ( isset( $row[ $key ] ) && '' !== trim( (string) $row[ $key ] ) && is_numeric( $row[ $key ] ) ) {
+						$prices[ (string) $row['item_name'] ][ $key ] = (float) $row[ $key ];
+					}
+				}
+			}
+			return $prices;
+		}
+		return array();
+	}
+
 	/****************************************************
 	 * Check Discount Over Days Plugin Active
 	 ****************************************************/

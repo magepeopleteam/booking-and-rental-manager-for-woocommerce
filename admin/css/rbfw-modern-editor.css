@@ -2162,7 +2162,8 @@ body.rtl.rbfw-modern-editor-screen .rbfw-me-step-nav {
 .rbfw-me-panel[data-item-type="bike_car_md"] .rbfw-me-addon-mds-card,
 .rbfw-me-panel[data-item-type="equipment"] .rbfw-me-addon-mds-card,
 .rbfw-me-panel[data-item-type="dress"] .rbfw-me-addon-mds-card,
-.rbfw-me-panel[data-item-type="others"] .rbfw-me-addon-mds-card {
+.rbfw-me-panel[data-item-type="others"] .rbfw-me-addon-mds-card,
+.rbfw-me-panel[data-item-type="multiple_items"] .rbfw-me-addon-mds-card {
     display: block !important;
     width: 100% !important;
 }
@@ -2176,11 +2177,16 @@ body.rtl.rbfw-modern-editor-screen .rbfw-me-step-nav {
 }
 
 .rbfw-me-addon-mds-card .mds_price_resort,
-.rbfw-me-addon-mds-card .mds_price_md {
+.rbfw-me-addon-mds-card .mds_price_md,
+.rbfw-me-addon-mds-card .mds_price_multiple_items {
     display: none !important;
 }
 
 .rbfw-me-panel[data-item-type="resort"] .rbfw-me-addon-mds-card .mds_price_resort {
+    display: block !important;
+}
+
+.rbfw-me-panel[data-item-type="multiple_items"] .rbfw-me-addon-mds-card .mds_price_multiple_items {
     display: block !important;
 }
 
@@ -2192,7 +2198,8 @@ body.rtl.rbfw-modern-editor-screen .rbfw-me-step-nav {
 }
 
 .rbfw-me-addon-mds-card .mds_price_resort,
-.rbfw-me-addon-mds-card .mds_price_md {
+.rbfw-me-addon-mds-card .mds_price_md,
+.rbfw-me-addon-mds-card .mds_price_multiple_items {
     box-sizing: border-box !important;
     width: 100% !important;
 }
@@ -2393,6 +2400,7 @@ body.rtl.rbfw-modern-editor-screen .rbfw-me-step-nav {
 
 .rbfw-me-addon-mds-card .mds_price_md .rbfw-mds-modern-footer,
 .rbfw-me-addon-mds-card .mds_price_resort .rbfw-mds-modern-footer,
+.rbfw-me-addon-mds-card .mds_price_multiple_items .rbfw-mds-modern-footer,
 .rbfw-me-addon-mds-card .rbfw-mds-modern-footer {
     border-top: 1px solid #eef2f7 !important;
     display: flex !important;
@@ -2403,8 +2411,10 @@ body.rtl.rbfw-modern-editor-screen .rbfw-me-step-nav {
 
 .rbfw-me-addon-mds-card .mds_price_md .rbfw-mds-modern-footer .ppof-button.mp_add_item_mds,
 .rbfw-me-addon-mds-card .mds_price_resort .rbfw-mds-modern-footer .ppof-button.rbfw_add_item_mds_resort,
+.rbfw-me-addon-mds-card .mds_price_multiple_items .rbfw-mds-modern-footer .ppof-button.rbfw_add_item_mds_multiple_items,
 .rbfw-me-addon-mds-card .rbfw-mds-modern-footer .ppof-button,
 .rbfw-me-addon-mds-card .ppof-button.rbfw_add_item_mds_resort,
+.rbfw-me-addon-mds-card .ppof-button.rbfw_add_item_mds_multiple_items,
 .rbfw-me-addon-mds-card .ppof-button.mp_add_item_mds {
     align-items: center !important;
     background: var(--me-primary) !important;
@@ -2428,8 +2438,10 @@ body.rtl.rbfw-modern-editor-screen .rbfw-me-step-nav {
 
 .rbfw-me-addon-mds-card .mds_price_md .rbfw-mds-modern-footer .ppof-button.mp_add_item_mds:hover,
 .rbfw-me-addon-mds-card .mds_price_resort .rbfw-mds-modern-footer .ppof-button.rbfw_add_item_mds_resort:hover,
+.rbfw-me-addon-mds-card .mds_price_multiple_items .rbfw-mds-modern-footer .ppof-button.rbfw_add_item_mds_multiple_items:hover,
 .rbfw-me-addon-mds-card .rbfw-mds-modern-footer .ppof-button:hover,
 .rbfw-me-addon-mds-card .ppof-button.rbfw_add_item_mds_resort:hover,
+.rbfw-me-addon-mds-card .ppof-button.rbfw_add_item_mds_multiple_items:hover,
 .rbfw-me-addon-mds-card .ppof-button.mp_add_item_mds:hover {
     background: var(--me-primary-dk) !important;
     color: #fff !important;

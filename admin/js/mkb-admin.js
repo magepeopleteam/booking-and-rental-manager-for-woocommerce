@@ -567,6 +567,8 @@
             // Single Day and Appointment. (The multiple-item section is handled per
             // branch above via .rbfw_switch_md_type_item_qty.)
             jQuery('.rbfw_stock_return_date_section').toggle(item_type !== 'bike_car_sd' && item_type !== 'appointment');
+            jQuery('.mds_price_resort').toggle(item_type === 'resort');
+            jQuery('.mds_price_multiple_items').toggle(item_type === 'multiple_items');
 
             // Extra service sections: one category per rental type (on type change).
             window.rbfwUpdateExtraServiceSectionVisibility(item_type);
