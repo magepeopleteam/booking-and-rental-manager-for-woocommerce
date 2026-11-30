@@ -13,7 +13,7 @@
 
 			public static function data_sanitize( $array ) {
 				if ( ! is_array( $array ) ) {
-					return sanitize_text_field( $array );
+					return str_replace( array( '<', '>' ), array( '&lt;', '&gt;' ), sanitize_text_field( $array ) );
 				}
 
 				foreach ( $array as $key => $value ) {
@@ -25,7 +25,7 @@
 						} elseif ( filter_var( $value, FILTER_VALIDATE_URL ) ) {
 							$array[ $key ] = esc_url_raw( $value );
 						} else {
-							$array[ $key ] = sanitize_text_field( $value );
+							$array[ $key ] = str_replace( array( '<', '>' ), array( '&lt;', '&gt;' ), sanitize_text_field( $value ) );
 						}
 					}
 				}

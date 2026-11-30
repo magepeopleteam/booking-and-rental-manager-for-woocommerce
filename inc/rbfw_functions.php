@@ -3846,6 +3846,101 @@ add_action( 'woocommerce_thankyou', 'rbfw_update_order_status' );add_action( 'wo
 	}
 
 	/**
+	 * Return the configured pickup or drop-off location values for a rental item.
+	 *
+	 * @param int    $rbfw_id Rental item ID.
+	 * @param string $type    'pickup' or 'dropoff'.
+	 * @return string[]
+	 */
+	function rbfw_get_allowed_location_points( $rbfw_id, $type = 'pickup' ) {
+		$rbfw_id = absint( $rbfw_id );
+		if ( ! $rbfw_id ) {
+			return array();
+		}
+
+		$rent_type = get_post_meta( $rbfw_id, 'rbfw_item_type', true );
+
+		if ( 'pickup' === $type ) {
+			$loc_inv = function_exists( 'rbfw_get_location_inventory' ) ? rbfw_get_location_inventory( $rbfw_id ) : array();
+			if ( ! empty( $loc_inv ) && is_array( $loc_inv ) ) {
+				return array_values( array_filter( array_map( 'strval', array_keys( $loc_inv ) ), 'strlen' ) );
+			}
+
+			if ( 'yes' !== get_post_meta( $rbfw_id, 'rbfw_enable_pick_point', true ) || in_array( $rent_type, array( 'appointment', 'resort' ), true ) ) {
+				return array();
+			}
+
+			$raw = get_post_meta( $rbfw_id, 'rbfw_pickup_data', true );
+			$raw = $raw ? rbfw_safe_unserialize( $raw ) : array();
+			if ( ! is_array( $raw ) ) {
+				return array();
+			}
+			$out = array();
+			foreach ( $raw as $row ) {
+				if ( is_array( $row ) && isset( $row['loc_pickup_name'] ) && is_scalar( $row['loc_pickup_name'] ) ) {
+					$name = trim( (string) $row['loc_pickup_name'] );
+					if ( '' !== $name ) {
+						$out[] = $name;
+					}
+				}
+			}
+			return $out;
+		}
+
+		if ( 'yes' !== get_post_meta( $rbfw_id, 'rbfw_enable_pick_point', true ) || in_array( $rent_type, array( 'appointment', 'resort' ), true ) ) {
+			return array();
+		}
+
+		$raw = get_post_meta( $rbfw_id, 'rbfw_dropoff_data', true );
+		$raw = $raw ? rbfw_safe_unserialize( $raw ) : array();
+		if ( ! is_array( $raw ) ) {
+			return array();
+		}
+		$out = array();
+		foreach ( $raw as $row ) {
+			if ( is_array( $row ) && isset( $row['loc_dropoff_name'] ) && is_scalar( $row['loc_dropoff_name'] ) ) {
+				$name = trim( (string) $row['loc_dropoff_name'] );
+				if ( '' !== $name ) {
+					$out[] = $name;
+				}
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Validate a submitted pickup or drop-off location against the item's configured locations.
+	 *
+	 * Empty values are returned as '' (Location Inventory enforces required pickup separately).
+	 * Any non-empty value not present in the item's configured locations is rejected with WP_Error.
+	 *
+	 * @param int    $rbfw_id Rental item ID.
+	 * @param mixed  $value   Submitted location value.
+	 * @param string $type    'pickup' or 'dropoff'.
+	 * @return string|WP_Error Canonical configured location string, '' if empty, or WP_Error.
+	 */
+	function rbfw_validate_location_point( $rbfw_id, $value, $type = 'pickup' ) {
+		$value = is_scalar( $value ) ? trim( (string) $value ) : '';
+		if ( '' === $value ) {
+			return '';
+		}
+
+		$allowed = rbfw_get_allowed_location_points( $rbfw_id, $type );
+		foreach ( $allowed as $candidate ) {
+			if ( $candidate === $value || RBFW_Function::data_sanitize( $candidate ) === $value ) {
+				return $candidate;
+			}
+		}
+
+		return new WP_Error(
+			'pickup' === $type ? 'rbfw_invalid_pickup_point' : 'rbfw_invalid_dropoff_point',
+			'pickup' === $type
+				? __( 'Selected pickup location is not valid for this item.', 'booking-and-rental-manager-for-woocommerce' )
+				: __( 'Selected drop-off location is not valid for this item.', 'booking-and-rental-manager-for-woocommerce' )
+		);
+	}
+
+	/**
 	 * AJAX: date-aware remaining stock per location for the booking form's
 	 * location cards. Fired whenever the customer picks/changes dates so the
 	 * "N units available" badges reflect the actual booked range instead of
