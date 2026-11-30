@@ -772,7 +772,7 @@ if ( ! class_exists( 'RBFW_Modern_Editor' ) ) {
 			}
 			if ( ! empty( $new_extra ) ) {
 				update_post_meta( $post_id, 'rbfw_extra_service_data', wp_slash( $new_extra ) );
-			} elseif ( isset( $_POST['service_name'] ) ) {
+			} elseif ( ! RBFW_Extra_Service::is_table_hidden( $post_id, $item_type ) || isset( $_POST['service_name'] ) ) {
 				delete_post_meta( $post_id, 'rbfw_extra_service_data' );
 			}
 

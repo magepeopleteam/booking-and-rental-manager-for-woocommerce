@@ -25,6 +25,10 @@ function rbfw_admin_settings_sec_reg_basic( $default_sec ) {
 			'id'    => 'rbfw_global_off_dates_settings',
 			'title' => '<i class="fa-regular fa-calendar-xmark"></i>' . esc_html__( 'Global Off Dates', 'booking-and-rental-manager-for-woocommerce' ),
 		),
+		array(
+			'id'    => 'rbfw_extra_service_tools_settings',
+			'title' => '<i class="fas fa-star"></i>' . esc_html__( 'Extra Services Cleanup', 'booking-and-rental-manager-for-woocommerce' ),
+		),
         array(
             'id'    => 'rbfw_custom_style_settings',
             'title' => '<i class="fas fa-palette"></i>'.esc_html__( 'Custom CSS', 'booking-and-rental-manager-for-woocommerce' )
@@ -352,6 +356,16 @@ function rbfw_settings_sec_fields_basic( $default_fields ) {
 				'default'           => array(),
 			),
 		),
+		'rbfw_extra_service_tools_settings' => array(
+			array(
+				'name'     => 'rbfw_extra_service_cleanup_tool',
+				'label'    => esc_html__( 'Global Extra Services Cleanup', 'booking-and-rental-manager-for-woocommerce' ),
+				'desc'     => esc_html__( 'View and bulk-remove Extra Services across all rental items in both Classic and Modern editors.', 'booking-and-rental-manager-for-woocommerce' ),
+				'type'     => 'text',
+				'callback' => 'rbfw_render_extra_service_cleanup_tool',
+				'default'  => '',
+			),
+		),
         'rbfw_custom_style_settings' => array(
             array(
                 'name'    => 'rbfw_custom_css',
@@ -552,4 +566,121 @@ function rbfw_remove_rbfw_license_action() {
     remove_action('wsa_form_bottom_rbfw_license_settings', 'rbfw_licensing_page', 5);
 	remove_action( 'rbfw_settings_sec_reg', 'rbfw_free_settings_sec', 100 );
 	remove_action( 'rbfw_settings_sec_reg', 'rbfw_freeb_settings_sec', 100 );
+}
+
+if ( ! function_exists( 'rbfw_render_extra_service_cleanup_tool' ) ) {
+	/**
+	 * Render the Global Extra Services Cleanup UI inside Rent -> Settings.
+	 */
+	function rbfw_render_extra_service_cleanup_tool() {
+		$counts = class_exists( 'RBFW_Extra_Service' ) ? RBFW_Extra_Service::get_global_extra_service_counts() : array();
+		$nonce  = wp_create_nonce( 'rbfw_bulk_remove_extra_services_action' );
+		?>
+		<div id="rbfw-extra-service-cleanup-wrap" data-nonce="<?php echo esc_attr( $nonce ); ?>">
+			<?php if ( has_filter( 'rbfw_extra_service_arr_save' ) ) : ?>
+				<div class="notice notice-warning inline" style="margin: 0 0 12px;">
+					<p><?php esc_html_e( 'Notice: an external snippet or plugin is currently hooked into rbfw_extra_service_arr_save. If Extra Services reappear when saving an item, disable that snippet (e.g. in WPCode or your theme functions.php).', 'booking-and-rental-manager-for-woocommerce' ); ?></p>
+				</div>
+			<?php endif; ?>
+			<div id="rbfw-es-cleanup-status" style="display:none; margin: 0 0 12px;" class="notice inline"><p></p></div>
+			<div id="rbfw-es-cleanup-list">
+				<?php if ( empty( $counts ) ) : ?>
+					<p class="description"><?php esc_html_e( 'No Extra Services are currently stored on any rental items.', 'booking-and-rental-manager-for-woocommerce' ); ?></p>
+				<?php else : ?>
+					<table class="widefat striped" style="max-width: 640px; margin-bottom: 12px;">
+						<thead>
+							<tr>
+								<th style="width: 32px;"><input type="checkbox" id="rbfw-es-select-all" /></th>
+								<th><?php esc_html_e( 'Extra Service Name', 'booking-and-rental-manager-for-woocommerce' ); ?></th>
+								<th style="width: 140px;"><?php esc_html_e( 'Products Using It', 'booking-and-rental-manager-for-woocommerce' ); ?></th>
+							</tr>
+						</thead>
+						<tbody>
+							<?php foreach ( $counts as $name => $count ) : ?>
+								<tr>
+									<td><input type="checkbox" class="rbfw-es-cleanup-cb" value="<?php echo esc_attr( $name ); ?>" /></td>
+									<td><strong><?php echo esc_html( $name ); ?></strong></td>
+									<td><?php echo esc_html( (string) $count ); ?></td>
+								</tr>
+							<?php endforeach; ?>
+						</tbody>
+					</table>
+					<p style="display: flex; gap: 8px; flex-wrap: wrap;">
+						<button type="button" class="button button-primary" id="rbfw-es-remove-selected"><?php esc_html_e( 'Remove Selected from All Products', 'booking-and-rental-manager-for-woocommerce' ); ?></button>
+						<button type="button" class="button button-secondary" id="rbfw-es-remove-all"><?php esc_html_e( 'Remove All Extra Services', 'booking-and-rental-manager-for-woocommerce' ); ?></button>
+					</p>
+				<?php endif; ?>
+			</div>
+		</div>
+		<script>
+		(function($) {
+			var $wrap = $('#rbfw-extra-service-cleanup-wrap');
+			if (!$wrap.length) return;
+
+			function showStatus(msg, ok) {
+				var $st = $('#rbfw-es-cleanup-status');
+				$st.removeClass('notice-success notice-error').addClass(ok ? 'notice-success' : 'notice-error').show().find('p').text(msg);
+			}
+
+			function renderList(counts) {
+				var keys = Object.keys(counts || {});
+				var $list = $('#rbfw-es-cleanup-list').empty();
+				if (!keys.length) {
+					$list.append($('<p class="description"></p>').text('<?php echo esc_js( __( 'No Extra Services are currently stored on any rental items.', 'booking-and-rental-manager-for-woocommerce' ) ); ?>'));
+					return;
+				}
+				var $table = $('<table class="widefat striped" style="max-width:640px;margin-bottom:12px;"><thead><tr><th style="width:32px;"><input type="checkbox" id="rbfw-es-select-all" /></th><th><?php echo esc_js( __( 'Extra Service Name', 'booking-and-rental-manager-for-woocommerce' ) ); ?></th><th style="width:140px;"><?php echo esc_js( __( 'Products Using It', 'booking-and-rental-manager-for-woocommerce' ) ); ?></th></tr></thead><tbody></tbody></table>');
+				var $tbody = $table.find('tbody');
+				keys.forEach(function(name) {
+					var $tr = $('<tr></tr>');
+					$tr.append($('<td></td>').append($('<input type="checkbox" class="rbfw-es-cleanup-cb" />').val(name)));
+					$tr.append($('<td></td>').append($('<strong></strong>').text(name)));
+					$tr.append($('<td></td>').text(counts[name]));
+					$tbody.append($tr);
+				});
+				$list.append($table);
+				$list.append('<p style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="button button-primary" id="rbfw-es-remove-selected"><?php echo esc_js( __( 'Remove Selected from All Products', 'booking-and-rental-manager-for-woocommerce' ) ); ?></button><button type="button" class="button button-secondary" id="rbfw-es-remove-all"><?php echo esc_js( __( 'Remove All Extra Services', 'booking-and-rental-manager-for-woocommerce' ) ); ?></button></p>');
+			}
+
+			$wrap.on('change', '#rbfw-es-select-all', function() {
+				$wrap.find('.rbfw-es-cleanup-cb').prop('checked', this.checked);
+			});
+
+			function runCleanup(mode, names) {
+				$.post(ajaxurl, {
+					action: 'rbfw_bulk_remove_extra_services',
+					nonce: $wrap.data('nonce'),
+					mode: mode,
+					names: names
+				}, function(res) {
+					if (res && res.success) {
+						showStatus(res.data.message, true);
+						renderList(res.data.counts);
+					} else {
+						showStatus((res && res.data && res.data.message) ? res.data.message : 'Error', false);
+					}
+				}).fail(function(xhr) {
+					var msg = (xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message) ? xhr.responseJSON.data.message : 'Request failed';
+					showStatus(msg, false);
+				});
+			}
+
+			$wrap.on('click', '#rbfw-es-remove-selected', function() {
+				var names = $wrap.find('.rbfw-es-cleanup-cb:checked').map(function() { return $(this).val(); }).get();
+				if (!names.length) {
+					showStatus('<?php echo esc_js( __( 'Please select at least one Extra Service to remove.', 'booking-and-rental-manager-for-woocommerce' ) ); ?>', false);
+					return;
+				}
+				if (!confirm('<?php echo esc_js( __( 'Remove the selected Extra Services from all rental items?', 'booking-and-rental-manager-for-woocommerce' ) ); ?>')) return;
+				runCleanup('selected', names);
+			});
+
+			$wrap.on('click', '#rbfw-es-remove-all', function() {
+				if (!confirm('<?php echo esc_js( __( 'Remove ALL Extra Services from every rental item? This cannot be undone.', 'booking-and-rental-manager-for-woocommerce' ) ); ?>')) return;
+				runCleanup('all', []);
+			});
+		})(jQuery);
+		</script>
+		<?php
+	}
 }

@@ -14,6 +14,7 @@
 				add_action( 'rbfw_meta_box_tab_name', [ $this, 'add_tab_menu' ] );
 				add_action( 'rbfw_meta_box_tab_content', [ $this, 'add_tabs_content' ] );
 				add_action( 'save_post', array( $this, 'settings_save' ), 99, 1 );
+				add_action( 'wp_ajax_rbfw_bulk_remove_extra_services', array( $this, 'ajax_bulk_remove_extra_services' ) );
 			}
 
 			public function add_tab_menu() {
@@ -557,7 +558,7 @@
 					if ( ! empty( $extra_service_data_arr ) && $extra_service_data_arr != $old_extra_service ) {
 						update_post_meta( $post_id, 'rbfw_extra_service_data', $extra_service_data_arr );
 					} elseif ( empty( $extra_service_data_arr ) && $old_extra_service ) {
-						delete_post_meta( $post_id, 'rbfw_extra_service_data', $old_extra_service );
+						delete_post_meta( $post_id, 'rbfw_extra_service_data' );
 					}
 					// =====extra service cateogry=============
 
@@ -598,6 +599,145 @@
 			$renderer = ( new \ReflectionClass( static::class ) )->newInstanceWithoutConstructor();
 			$renderer->extra_service_table( $post_id );
 			$renderer->category_service_price( $post_id );
+		}
+
+		/**
+		 * Count how many rental items currently store each legacy Extra Service name.
+		 *
+		 * @return array<string,int> Map of service_name => item count, sorted by name.
+		 */
+		public static function get_global_extra_service_counts(): array {
+			$item_ids = get_posts( array(
+				'post_type'      => 'rbfw_item',
+				'post_status'    => 'any',
+				'posts_per_page' => -1,
+				'fields'         => 'ids',
+				'no_found_rows'  => true,
+			) );
+
+			$counts = array();
+			foreach ( $item_ids as $item_id ) {
+				$services = get_post_meta( $item_id, 'rbfw_extra_service_data', true );
+				if ( empty( $services ) || ! is_array( $services ) ) {
+					continue;
+				}
+				$seen_in_item = array();
+				foreach ( $services as $row ) {
+					if ( ! is_array( $row ) || empty( $row['service_name'] ) ) {
+						continue;
+					}
+					$name = trim( (string) $row['service_name'] );
+					if ( '' === $name || isset( $seen_in_item[ $name ] ) ) {
+						continue;
+					}
+					$seen_in_item[ $name ] = true;
+					$counts[ $name ]       = ( $counts[ $name ] ?? 0 ) + 1;
+				}
+			}
+			ksort( $counts, SORT_NATURAL | SORT_FLAG_CASE );
+			return $counts;
+		}
+
+		/**
+		 * Remove Extra Services globally across all rental items.
+		 *
+		 * @param string        $mode  'all' or 'selected'.
+		 * @param array<string> $names Service names to remove when $mode === 'selected'.
+		 * @return int Number of rental items updated.
+		 */
+		public static function bulk_remove_extra_services( string $mode, array $names = array() ): int {
+			$item_ids = get_posts( array(
+				'post_type'      => 'rbfw_item',
+				'post_status'    => 'any',
+				'posts_per_page' => -1,
+				'fields'         => 'ids',
+				'no_found_rows'  => true,
+			) );
+
+			$remove_map = array();
+			foreach ( $names as $n ) {
+				$clean = trim( sanitize_text_field( (string) $n ) );
+				if ( '' !== $clean ) {
+					$remove_map[ $clean ] = true;
+				}
+			}
+
+			$updated = 0;
+			foreach ( $item_ids as $item_id ) {
+				$services = get_post_meta( $item_id, 'rbfw_extra_service_data', true );
+				if ( empty( $services ) || ! is_array( $services ) ) {
+					continue;
+				}
+
+				if ( 'all' === $mode ) {
+					delete_post_meta( $item_id, 'rbfw_extra_service_data' );
+					$updated++;
+					continue;
+				}
+
+				if ( empty( $remove_map ) ) {
+					continue;
+				}
+
+				$filtered = array_values( array_filter( $services, static function ( $row ) use ( $remove_map ) {
+					if ( ! is_array( $row ) || ! isset( $row['service_name'] ) ) {
+						return true;
+					}
+					$name = trim( (string) $row['service_name'] );
+					return ! isset( $remove_map[ $name ] );
+				} ) );
+
+				if ( count( $filtered ) === count( $services ) ) {
+					continue;
+				}
+
+				if ( empty( $filtered ) ) {
+					delete_post_meta( $item_id, 'rbfw_extra_service_data' );
+				} else {
+					update_post_meta( $item_id, 'rbfw_extra_service_data', $filtered );
+				}
+				$updated++;
+			}
+
+			return $updated;
+		}
+
+		/**
+		 * AJAX handler for global Extra Services cleanup from Rent -> Settings.
+		 */
+		public function ajax_bulk_remove_extra_services() {
+			check_ajax_referer( 'rbfw_bulk_remove_extra_services_action', 'nonce' );
+
+			if ( ! current_user_can( 'manage_options' ) ) {
+				wp_send_json_error( array(
+					'message' => esc_html__( 'You do not have permission to perform this action.', 'booking-and-rental-manager-for-woocommerce' ),
+				), 403 );
+			}
+
+			$mode  = isset( $_POST['mode'] ) ? sanitize_key( wp_unslash( $_POST['mode'] ) ) : 'selected';
+			$mode  = ( 'all' === $mode ) ? 'all' : 'selected';
+			$names = isset( $_POST['names'] ) && is_array( $_POST['names'] )
+				? array_map( 'sanitize_text_field', wp_unslash( $_POST['names'] ) )
+				: array();
+
+			if ( 'selected' === $mode && empty( $names ) ) {
+				wp_send_json_error( array(
+					'message' => esc_html__( 'Please select at least one Extra Service to remove.', 'booking-and-rental-manager-for-woocommerce' ),
+				), 400 );
+			}
+
+			$updated = self::bulk_remove_extra_services( $mode, $names );
+			$counts  = self::get_global_extra_service_counts();
+
+			wp_send_json_success( array(
+				'updated' => $updated,
+				'counts'  => $counts,
+				'message' => sprintf(
+					/* translators: %d: number of updated rental items. */
+					esc_html__( 'Updated %d rental item(s).', 'booking-and-rental-manager-for-woocommerce' ),
+					$updated
+				),
+			) );
 		}
 
 		}
