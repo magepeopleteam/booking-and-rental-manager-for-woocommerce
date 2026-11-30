@@ -1014,13 +1014,17 @@ if (!class_exists('RBFW_Woocommerce')) {
          * @param string $pickup_date     Pick-up date; picks the Seasonal Pricing season.
          * @return array{items:array,total:float}
          */
-        private function rbfw_prepare_multi_items_from_post( $rbfw_id, $submitted_items, $duration_type, $duration_qty, $pickup_date = '' ) {
+        private function rbfw_prepare_multi_items_from_post( $rbfw_id, $submitted_items, $duration_type, $duration_qty, $pickup_date = '', $total_days = 0 ) {
             $stored_items = get_post_meta( $rbfw_id, 'multiple_items_info', true );
             $stored_items = is_array( $stored_items ) ? $stored_items : array();
             $billing      = $this->rbfw_get_multi_items_billing( $rbfw_id, $duration_type, $duration_qty );
             $price_key    = $billing['price_type'] . '_price';
-            // Season rates (by pick-up date) replace an item's own rate where set —
-            // the same figures the booking form priced with.
+            if ( $total_days <= 0 ) {
+                $total_hours = ( 'hourly' === $duration_type ? $duration_qty : ( 'daily' === $duration_type ? $duration_qty * 24 : ( 'weekly' === $duration_type ? $duration_qty * 24 * 7 : $duration_qty * 24 * 30 ) ) );
+                $total_days  = max( 1, (int) floor( $total_hours / 24 ) );
+            }
+            // MDS (by duration in days) takes precedence over Seasonal Pricing (by pick-up date).
+            $mds_prices    = rbfw_mi_mds_prices( $rbfw_id, $total_days );
             $season_prices = rbfw_mi_seasonal_prices( $rbfw_id, $pickup_date );
             $items        = array();
             $total        = 0;
@@ -1051,7 +1055,9 @@ if (!class_exists('RBFW_Woocommerce')) {
 
                 $unit_price = isset( $stored_item[ $price_key ] ) ? (float) $stored_item[ $price_key ] : 0;
                 $item_name  = isset( $stored_item['item_name'] ) ? (string) $stored_item['item_name'] : '';
-                if ( isset( $season_prices[ $item_name ][ $price_key ] ) ) {
+                if ( isset( $mds_prices[ $item_name ][ $price_key ] ) ) {
+                    $unit_price = $mds_prices[ $item_name ][ $price_key ];
+                } elseif ( isset( $season_prices[ $item_name ][ $price_key ] ) ) {
                     $unit_price = $season_prices[ $item_name ][ $price_key ];
                 }
                 $total     += $unit_price * $quantity * $billing['multiplier'];
@@ -1674,7 +1680,7 @@ if (!class_exists('RBFW_Woocommerce')) {
                 $total_days = $interval->days ? absint( $interval->days ) : 1;
 
                 $submitted_multiple_items = (isset( $sd_input_data_sabitized['multiple_items_info'] ) && is_array( $sd_input_data_sabitized['multiple_items_info'] ) ) ? $sd_input_data_sabitized['multiple_items_info'] : [];
-                $prepared_multiple_items  = $this->rbfw_prepare_multi_items_from_post( $rbfw_id, $submitted_multiple_items, $durationType, $durationQty, $start_date );
+                $prepared_multiple_items  = $this->rbfw_prepare_multi_items_from_post( $rbfw_id, $submitted_multiple_items, $durationType, $durationQty, $start_date, $total_days );
                 $multiple_items_info      = $prepared_multiple_items['items'];
                 $rbfw_multi_item_price    = $prepared_multiple_items['total'];
 

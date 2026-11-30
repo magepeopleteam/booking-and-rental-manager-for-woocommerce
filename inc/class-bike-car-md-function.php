@@ -425,19 +425,26 @@ if ( ! class_exists( 'RBFW_BikeCarMd_Function' ) ) {
             $discount_arr    = rbfw_booking_discount( $post_id, $total_days, $rental_subtotal, 1 );
             $discount_amount = ! empty( $discount_arr ) ? (float) $discount_arr['discount_amount'] : 0;
 
-            /* Per-item rates for the chosen pick-up date (Seasonal Pricing), keyed like the
-               form's data-mi-key, so the form re-prices with what the cart will charge. */
+            /* Per-item rates for the chosen duration/pick-up date (MDS takes precedence
+               over Seasonal Pricing, then falls back to the item's base rate), keyed
+               like the form's data-mi-key, so the form re-prices with what the cart
+               will charge. */
             $mi_prices     = array();
             $stored_items  = get_post_meta( $post_id, 'multiple_items_info', true );
+            $mds_prices    = rbfw_mi_mds_prices( $post_id, $total_days );
             $season_prices = rbfw_mi_seasonal_prices( $post_id, $start_date );
             if ( is_array( $stored_items ) ) {
                 foreach ( $stored_items as $mi_key => $stored_item ) {
                     $item_name = isset( $stored_item['item_name'] ) ? (string) $stored_item['item_name'] : '';
                     foreach ( array( 'hourly', 'daily', 'weekly', 'monthly' ) as $type ) {
                         $key = $type . '_price';
-                        $mi_prices[ $mi_key ][ $type ] = isset( $season_prices[ $item_name ][ $key ] )
-                            ? $season_prices[ $item_name ][ $key ]
-                            : ( isset( $stored_item[ $key ] ) ? (float) $stored_item[ $key ] : 0 );
+                        if ( isset( $mds_prices[ $item_name ][ $key ] ) ) {
+                            $mi_prices[ $mi_key ][ $type ] = $mds_prices[ $item_name ][ $key ];
+                        } elseif ( isset( $season_prices[ $item_name ][ $key ] ) ) {
+                            $mi_prices[ $mi_key ][ $type ] = $season_prices[ $item_name ][ $key ];
+                        } else {
+                            $mi_prices[ $mi_key ][ $type ] = isset( $stored_item[ $key ] ) ? (float) $stored_item[ $key ] : 0;
+                        }
                     }
                 }
             }
