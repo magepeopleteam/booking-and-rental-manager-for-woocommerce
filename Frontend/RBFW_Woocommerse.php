@@ -2545,13 +2545,13 @@ if (!class_exists('RBFW_Woocommerce')) {
                 if ( ! empty( $pickup_location ) ) {
                     $pickup_location = function_exists( 'rbfw_validate_location_point' ) ? rbfw_validate_location_point( $rbfw_id, $pickup_location, 'pickup' ) : $pickup_location;
                     if ( ! is_wp_error( $pickup_location ) && '' !== $pickup_location ) {
-                        $item->add_meta_data( rbfw_string_return( 'rbfw_text_pickup_location', esc_html__( 'Pickup Location', 'booking-and-rental-manager-for-woocommerce' ) ), esc_html( wp_strip_all_tags( $pickup_location ) ) );
+                        $item->add_meta_data( rbfw_string_return( 'rbfw_text_pickup_location', esc_html__( 'Pickup Location', 'booking-and-rental-manager-for-woocommerce' ) ), esc_html( wp_strip_all_tags( rbfw_get_location_label( $pickup_location ) ) ) );
                     }
                 }
                 if ( ! empty( $dropoff_location ) ) {
                     $dropoff_location = function_exists( 'rbfw_validate_location_point' ) ? rbfw_validate_location_point( $rbfw_id, $dropoff_location, 'dropoff' ) : $dropoff_location;
                     if ( ! is_wp_error( $dropoff_location ) && '' !== $dropoff_location ) {
-                        $item->add_meta_data( rbfw_string_return( 'rbfw_text_dropoff_location', esc_html__( 'Drop-off Location', 'booking-and-rental-manager-for-woocommerce' ) ), esc_html( wp_strip_all_tags( $dropoff_location ) ) );
+                        $item->add_meta_data( rbfw_string_return( 'rbfw_text_dropoff_location', esc_html__( 'Drop-off Location', 'booking-and-rental-manager-for-woocommerce' ) ), esc_html( wp_strip_all_tags( rbfw_get_location_label( $dropoff_location ) ) ) );
                     }
                 }
                 if ( ! empty( $variation_info ) ) {
@@ -2760,13 +2760,13 @@ if (!class_exists('RBFW_Woocommerce')) {
                 if ( ! empty( $pickup_location ) ) {
                     $pickup_location = function_exists( 'rbfw_validate_location_point' ) ? rbfw_validate_location_point( $rbfw_id, $pickup_location, 'pickup' ) : $pickup_location;
                     if ( ! is_wp_error( $pickup_location ) && '' !== $pickup_location ) {
-                        $item->add_meta_data( rbfw_string_return( 'rbfw_text_pickup_location', esc_html__( 'Pickup Location', 'booking-and-rental-manager-for-woocommerce' ) ), esc_html( wp_strip_all_tags( $pickup_location ) ) );
+                        $item->add_meta_data( rbfw_string_return( 'rbfw_text_pickup_location', esc_html__( 'Pickup Location', 'booking-and-rental-manager-for-woocommerce' ) ), esc_html( wp_strip_all_tags( rbfw_get_location_label( $pickup_location ) ) ) );
                     }
                 }
                 if ( ! empty( $dropoff_location ) ) {
                     $dropoff_location = function_exists( 'rbfw_validate_location_point' ) ? rbfw_validate_location_point( $rbfw_id, $dropoff_location, 'dropoff' ) : $dropoff_location;
                     if ( ! is_wp_error( $dropoff_location ) && '' !== $dropoff_location ) {
-                        $item->add_meta_data( rbfw_string_return( 'rbfw_text_dropoff_location', esc_html__( 'Drop-off Location', 'booking-and-rental-manager-for-woocommerce' ) ), esc_html( wp_strip_all_tags( $dropoff_location ) ) );
+                        $item->add_meta_data( rbfw_string_return( 'rbfw_text_dropoff_location', esc_html__( 'Drop-off Location', 'booking-and-rental-manager-for-woocommerce' ) ), esc_html( wp_strip_all_tags( rbfw_get_location_label( $dropoff_location ) ) ) );
                     }
                 }
 
@@ -2959,13 +2959,13 @@ if (!class_exists('RBFW_Woocommerce')) {
                 if ( ! empty( $pickup_location ) ) {
                     $pickup_location = function_exists( 'rbfw_validate_location_point' ) ? rbfw_validate_location_point( $rbfw_id, $pickup_location, 'pickup' ) : $pickup_location;
                     if ( ! is_wp_error( $pickup_location ) && '' !== $pickup_location ) {
-                        $item->add_meta_data( rbfw_string_return( 'rbfw_text_pickup_location', esc_html__( 'Pickup Location', 'booking-and-rental-manager-for-woocommerce' ) ), esc_html( wp_strip_all_tags( $pickup_location ) ) );
+                        $item->add_meta_data( rbfw_string_return( 'rbfw_text_pickup_location', esc_html__( 'Pickup Location', 'booking-and-rental-manager-for-woocommerce' ) ), esc_html( wp_strip_all_tags( rbfw_get_location_label( $pickup_location ) ) ) );
                     }
                 }
                 if ( ! empty( $dropoff_location ) ) {
                     $dropoff_location = function_exists( 'rbfw_validate_location_point' ) ? rbfw_validate_location_point( $rbfw_id, $dropoff_location, 'dropoff' ) : $dropoff_location;
                     if ( ! is_wp_error( $dropoff_location ) && '' !== $dropoff_location ) {
-                        $item->add_meta_data( rbfw_string_return( 'rbfw_text_dropoff_location', esc_html__( 'Drop-off Location', 'booking-and-rental-manager-for-woocommerce' ) ), esc_html( wp_strip_all_tags( $dropoff_location ) ) );
+                        $item->add_meta_data( rbfw_string_return( 'rbfw_text_dropoff_location', esc_html__( 'Drop-off Location', 'booking-and-rental-manager-for-woocommerce' ) ), esc_html( wp_strip_all_tags( rbfw_get_location_label( $dropoff_location ) ) ) );
                     }
                 }
                 if ( ! empty( $variation_info ) ) {

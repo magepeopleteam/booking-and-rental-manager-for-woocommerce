@@ -747,7 +747,7 @@
 										foreach ( $rbfw_features as $key => $location ) {
 											if ( ! empty( $location ) ) {
 												?>
-                                                <div class="rbfw_types"><input type="checkbox" class="rbfw_location" value="<?php echo esc_attr( $key ) ?>"> <?php echo esc_attr( $location ) ?></div>
+                                                <div class="rbfw_types"><input type="checkbox" class="rbfw_location" value="<?php echo esc_attr( $key ) ?>"> <?php echo esc_html( rbfw_get_location_label( $key ) ); ?></div>
 											<?php }
 										}
 									}

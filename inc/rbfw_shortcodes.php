@@ -992,7 +992,7 @@ function rbfw_rent_left_filter( $left_filter_control = null, $allowed_categories
                                 ?>
                                 <div class="rbfw_rent_item_left_feature_title">
                                     <input type="checkbox" class="rbfw_location" value="<?php echo esc_attr( $key )?>">
-                                    <span><?php echo esc_attr( $location )?></span>
+                                    <span><?php echo esc_html( rbfw_get_location_label( $key ) ); ?></span>
                                 </div>
                             <?php
                                 }

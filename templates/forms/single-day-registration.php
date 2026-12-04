@@ -59,7 +59,7 @@
                             <select class="rbfw-select" name="rbfw_pickup_point" required>
                                 <option value=""><?php esc_html_e('Choose pickup location','booking-and-rental-manager-for-woocommerce'); ?></option>
                                 <?php foreach ($pickup_location as $pickup) : ?>
-                                    <option value="<?php echo esc_attr($pickup['loc_pickup_name']); ?>"><?php echo esc_html($pickup['loc_pickup_name']); ?></option>
+                                    <option value="<?php echo esc_attr($pickup['loc_pickup_name']); ?>"><?php echo esc_html( rbfw_get_location_label( $pickup['loc_pickup_name'] ) ); ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
@@ -75,7 +75,7 @@
                             <select class="rbfw-select" name="rbfw_dropoff_point" required>
                                 <option value=""><?php esc_html_e('Choose drop-off location','booking-and-rental-manager-for-woocommerce'); ?></option>
                                 <?php foreach ($dropoff_location as $dropoff) : ?>
-                                    <option value="<?php echo esc_attr($dropoff['loc_dropoff_name']); ?>"><?php echo esc_html($dropoff['loc_dropoff_name']); ?></option>
+                                    <option value="<?php echo esc_attr($dropoff['loc_dropoff_name']); ?>"><?php echo esc_html( rbfw_get_location_label( $dropoff['loc_dropoff_name'] ) ); ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>

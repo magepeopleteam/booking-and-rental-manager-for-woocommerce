@@ -3891,6 +3891,38 @@ add_action( 'woocommerce_thankyou', 'rbfw_update_order_status' );add_action( 'wo
 		);
 	}
 
+	if ( ! function_exists( 'rbfw_get_location_label' ) ) {
+		/**
+		 * Display name for a stored pickup / drop-off location value.
+		 *
+		 * Both item editors save the location term's slug ("east-bridgford"), and
+		 * that slug is what bookings carry. Older items may still hold the term
+		 * name. Returns the rbfw_item_location term name when the value matches a
+		 * term by slug or by name; otherwise a readable form of a slug-shaped value,
+		 * or the stored text unchanged.
+		 *
+		 * @param mixed $value Stored location value.
+		 * @return string Plain text — escape on output.
+		 */
+		function rbfw_get_location_label( $value ) {
+			$value = is_scalar( $value ) ? trim( (string) $value ) : '';
+			if ( '' === $value ) {
+				return '';
+			}
+
+			$term = get_term_by( 'slug', $value, 'rbfw_item_location' );
+			if ( ! $term || is_wp_error( $term ) ) {
+				$term = get_term_by( 'name', $value, 'rbfw_item_location' );
+			}
+			if ( $term && ! is_wp_error( $term ) ) {
+				return (string) $term->name;
+			}
+
+			// Deleted term: keep a slug readable, leave free text as it was saved.
+			return sanitize_title( $value ) === $value ? ucwords( str_replace( '-', ' ', $value ) ) : $value;
+		}
+	}
+
 	/**
 	 * Return the configured pickup or drop-off location values for a rental item.
 	 *
@@ -5972,6 +6004,16 @@ function rbfw_build_categories_meta_clause( $category_names ) {
 		} elseif ( $dropdown_for === 'location' ) {
 			$title        = esc_html__( 'Pickup Location', 'booking-and-rental-manager-for-woocommerce' );
 			$category_arr = get_rbfw_pickup_data_wp_query();
+			// Items store the location slug, so the option values read like
+			// "East-bridgford". Show the location's real name; the submitted value
+			// is left alone so the search keeps matching.
+			$terms = get_terms( array( 'taxonomy' => 'rbfw_item_location', 'hide_empty' => false ) );
+			if ( ! is_wp_error( $terms ) ) {
+				foreach ( $terms as $rbfw_term ) {
+					$term_map[ strtolower( $rbfw_term->slug ) ] = $rbfw_term->name;
+					$term_map[ strtolower( $rbfw_term->name ) ] = $rbfw_term->name;
+				}
+			}
 		} else {
 			$title        = '';
 			$category_arr = [];
