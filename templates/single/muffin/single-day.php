@@ -129,7 +129,7 @@
 						?>
                     </ul>
 					<?php if ( $total_features > 9 ) : ?>
-                        <div class="rbfw-muff-load-more" id="rbfw-muff-load-more-<?php echo esc_attr( $post_id ); ?>">
+                        <div class="rbfw-muff-load-more" id="rbfw-muff-load-more-<?php echo esc_attr( $post_id ); ?>" role="button" tabindex="0" aria-expanded="false" data-more-text="<?php esc_attr_e( 'Load more', 'booking-and-rental-manager-for-woocommerce' ); ?>" data-less-text="<?php esc_attr_e( 'Show less', 'booking-and-rental-manager-for-woocommerce' ); ?>">
                             <?php esc_html_e( 'Load more', 'booking-and-rental-manager-for-woocommerce' ); ?>
                         </div>
 					<?php endif; ?>
@@ -137,11 +137,26 @@
 				<?php if ( ! defined( 'RBFW_MUFF_LOAD_MORE_SCRIPT' ) ) : define( 'RBFW_MUFF_LOAD_MORE_SCRIPT', true ); ?>
                 <script>
                 (function($){
+                    // Toggle a class instead of fadeIn(): fadeIn() set display:list-item,
+                    // which broke the card layout, and hiding the button left no way back.
+                    function rbfwMuffToggleFeatures($btn){
+                        var $wrap    = $btn.closest('.rbfw_muff_highlighted_features');
+                        var expanded = ! $wrap.hasClass('rbfw-muff-features-expanded');
+                        var label    = $btn.attr( expanded ? 'data-less-text' : 'data-more-text' );
+                        $wrap.toggleClass('rbfw-muff-features-expanded', expanded);
+                        $btn.attr('aria-expanded', expanded ? 'true' : 'false');
+                        if ( label ) {
+                            $btn.text( label );
+                        }
+                    }
                     $(document).on('click', '.rbfw-muff-load-more', function(){
-                        $(this).closest('.rbfw_muff_highlighted_features')
-                               .find('.rbfw-muff-feature-extra')
-                               .fadeIn(300);
-                        $(this).fadeOut(200);
+                        rbfwMuffToggleFeatures( $(this) );
+                    });
+                    $(document).on('keydown', '.rbfw-muff-load-more', function(e){
+                        if ( 'Enter' === e.key || ' ' === e.key ) {
+                            e.preventDefault();
+                            rbfwMuffToggleFeatures( $(this) );
+                        }
                     });
                 })(jQuery);
                 </script>

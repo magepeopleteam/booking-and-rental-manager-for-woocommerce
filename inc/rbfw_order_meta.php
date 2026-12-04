@@ -972,14 +972,14 @@ function fetch_order_details_callback() {
                                 <tr>
                                     <td><strong><?php rbfw_string( 'rbfw_text_pickup_location', __( 'Pickup Location', 'booking-and-rental-manager-for-woocommerce' ) );
                                              ?></strong></td>
-                                    <td><?php echo esc_html( $pickup_point ); ?></td>
+                                    <td><?php echo esc_html( rbfw_get_location_label( $pickup_point ) ); ?></td>
                                 </tr>
                             <?php } ?>
                             <?php if ( $dropoff_point ) { ?>
                                 <tr>
                                     <td><strong><?php rbfw_string( 'rbfw_text_dropoff_location', __( 'Drop-off Location', 'booking-and-rental-manager-for-woocommerce' ) );
                                              ?></strong></td>
-                                    <td><?php echo esc_html( $dropoff_point ); ?></td>
+                                    <td><?php echo esc_html( rbfw_get_location_label( $dropoff_point ) ); ?></td>
                                 </tr>
                             <?php } ?>
                         <?php } ?>
@@ -1714,14 +1714,14 @@ function rbfw_order_meta_box_callback() {
                             <tr>
                                 <td><strong><?php rbfw_string( 'rbfw_text_pickup_location', esc_html__( 'Pickup Location', 'booking-and-rental-manager-for-woocommerce' ) );
                                         echo ':'; ?></strong></td>
-                                <td><?php echo esc_html( $pickup_point ); ?></td>
+                                <td><?php echo esc_html( rbfw_get_location_label( $pickup_point ) ); ?></td>
                             </tr>
                         <?php } ?>
                         <?php if ( $dropoff_point ) { ?>
                             <tr>
                                 <td><strong><?php rbfw_string( 'rbfw_text_dropoff_location', esc_html__( 'Drop-off Location', 'booking-and-rental-manager-for-woocommerce' ) );
                                         echo ':'; ?></strong></td>
-                                <td><?php echo esc_html( $dropoff_point ); ?></td>
+                                <td><?php echo esc_html( rbfw_get_location_label( $dropoff_point ) ); ?></td>
                             </tr>
                         <?php } ?>
                     <?php } ?>

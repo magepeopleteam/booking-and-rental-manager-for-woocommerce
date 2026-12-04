@@ -333,7 +333,7 @@ $rbfw_management_info 	= $cart_item['rbfw_management_info'] ?? [];
                     ?>
 
                 </th>
-                <td><?php echo esc_html($rbfw_pickup_point); ?></td>
+                <td><?php echo esc_html( rbfw_get_location_label( $rbfw_pickup_point ) ); ?></td>
             </tr>
         <?php } ?>
 
@@ -350,7 +350,7 @@ $rbfw_management_info 	= $cart_item['rbfw_management_info'] ?? [];
                         ?>
 
                     </th>
-                    <td><?php echo esc_html($rbfw_dropoff_point); ?></td>
+                    <td><?php echo esc_html( rbfw_get_location_label( $rbfw_dropoff_point ) ); ?></td>
                 </tr>
 
         <?php } ?>
@@ -616,7 +616,7 @@ $rbfw_management_info 	= $cart_item['rbfw_management_info'] ?? [];
                     }
                     ?>
                 </th>
-                <td><?php echo esc_html($rbfw_pickup_point); ?></td>
+                <td><?php echo esc_html( rbfw_get_location_label( $rbfw_pickup_point ) ); ?></td>
             </tr>
         <?php } ?>
 
@@ -631,7 +631,7 @@ $rbfw_management_info 	= $cart_item['rbfw_management_info'] ?? [];
                     }
                     ?>
                 </th>
-                <td><?php echo  esc_html($rbfw_dropoff_point); ?></td>
+                <td><?php echo esc_html( rbfw_get_location_label( $rbfw_dropoff_point ) ); ?></td>
             </tr>
         <?php } ?>
 
@@ -913,7 +913,7 @@ $rbfw_management_info 	= $cart_item['rbfw_management_info'] ?? [];
                     ?>
 
                 </th>
-                <td><?php echo esc_html($rbfw_pickup_point); ?></td>
+                <td><?php echo esc_html( rbfw_get_location_label( $rbfw_pickup_point ) ); ?></td>
             </tr>
         <?php } ?>
 
@@ -930,7 +930,7 @@ $rbfw_management_info 	= $cart_item['rbfw_management_info'] ?? [];
                     ?>
 
                 </th>
-                <td><?php echo esc_html($rbfw_dropoff_point); ?></td>
+                <td><?php echo esc_html( rbfw_get_location_label( $rbfw_dropoff_point ) ); ?></td>
             </tr>
 
         <?php } ?>

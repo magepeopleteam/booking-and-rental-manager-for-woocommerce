@@ -4733,6 +4733,43 @@ table.rbfw_bikecarsd_price_table tbody span.rbfw_bikecarsd_type_price {
     vertical-align: middle;
 }
 
+/* Expanded ("Show less") state: extra items keep the same flex card layout */
+.rbfw_muffin_template .rbfw_muff_highlighted_features.rbfw-muff-features-expanded .rbfw-muff-feature-extra {
+    display: flex;
+}
+
+.rbfw_muffin_template .rbfw-muff-load-more[aria-expanded="true"]::after {
+    content: " \f077";
+}
+
+/* Focus ring for keyboard users only, not after a mouse click */
+.rbfw_muffin_template .rbfw-muff-load-more:focus:not(:focus-visible) {
+    outline: none;
+}
+
+/* Columns may shrink below their longest feature name (which then ellipsises,
+   full text in the title tooltip) instead of widening the grid under the
+   sticky booking form. */
+.rbfw_muffin_template .rbfw_muff_highlighted_features ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.rbfw_muffin_template .rbfw_muff_highlighted_features ul li {
+    min-width: 0;
+}
+
+@media only screen and (max-width: 792px) {
+    .rbfw_muffin_template .rbfw_muff_highlighted_features ul {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media only screen and (max-width: 480px) {
+    .rbfw_muffin_template .rbfw_muff_highlighted_features ul {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
 .rbfw_see_more_category {
     display: inline-block;
     margin-top: 6px;
@@ -9153,6 +9190,7 @@ select.rbfw-select.rbfw-time-price.pickup_time option:disabled {
 }
 #ui-datepicker-div .ui-datepicker-calendar thead th.ui-datepicker-week-end {
     color: #ff3726 !important;
+    color: var(--rbfw_color_primary, #ff3726) !important;
 }
 
 #ui-datepicker-div .ui-datepicker-calendar {
@@ -9194,6 +9232,9 @@ select.rbfw-select.rbfw-time-price.pickup_time option:disabled {
 #ui-datepicker-div td.ui-datepicker-week-end:not(.ui-state-disabled) a.ui-state-default {
     background: #fff7f6 !important;
     border-color: #ffd9d4 !important;
+    /* Light tints of the configured primary (the hex above is the fallback) */
+    background: color-mix(in srgb, var(--rbfw_color_primary, #ff3726) 4%, #fff) !important;
+    border-color: color-mix(in srgb, var(--rbfw_color_primary, #ff3726) 19%, #fff) !important;
 }
 
 /* Hover / keyboard-focus / selected */
@@ -14977,6 +15018,10 @@ button.mp_rbfw_book_now_submit:focus:not([disabled]):not(.rbfw_disabled_button),
     background: #e12d1c !important;
     background-color: #e12d1c !important;
     border-color: #e12d1c !important;
+    /* Darker shade of the configured primary (the hex above is the fallback) */
+    background: color-mix(in srgb, var(--rbfw_color_primary, #ff3726) 88%, #000) !important;
+    background-color: color-mix(in srgb, var(--rbfw_color_primary, #ff3726) 88%, #000) !important;
+    border-color: color-mix(in srgb, var(--rbfw_color_primary, #ff3726) 88%, #000) !important;
     color: #ffffff !important;
 }
 
