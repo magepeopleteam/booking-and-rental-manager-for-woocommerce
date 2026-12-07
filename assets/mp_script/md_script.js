@@ -337,7 +337,9 @@ jQuery('body').on('focusin', '.pickup_date', function(e) {
             let dateText = $this.attr('title');
 
             if (dateText) {
-                $this.append(`<span class='date-label'>`+dateText+`</span>`);
+                // The cell title is a plain-text tooltip; add it as text so
+                // markup in a title attribute never becomes live DOM.
+                $this.append(jQuery('<span class="date-label"></span>').text(dateText));
             }
         }
     });

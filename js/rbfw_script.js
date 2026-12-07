@@ -614,7 +614,9 @@ function rbfw_aig_showSlides(n) {
     }
     slides[slideIndex - 1].style.display = "block";
     dots[slideIndex - 1].className += " active";
-    captionText.innerHTML = dots[slideIndex - 1].alt;
+    // The caption is the thumbnail's alt text: plain text, never markup. This
+    // runs on every page load, so a post's own thumbnail markup reaches it.
+    captionText.textContent = dots[slideIndex - 1].alt;
 }
 
 

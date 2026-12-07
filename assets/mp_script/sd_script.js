@@ -655,12 +655,14 @@ function rbfwUpdateSingleDayDurationSummary(selectedDuration) {
     const startDateText = jQuery('.pickup_date_timely').val() || rbfwFormatSingleDaySummaryDate(startDate);
     const endDateText = rbfwFormatSingleDaySummaryDate(endDate);
 
+    // All three values are plain text (the duration label's own text, a field
+    // value and a formatted date), so they are written as text, not markup.
     jQuery('.rbfw-duration-sd').show();
-    jQuery('.rbfw-duration-sd > .rbfw-single-right-heading .item-content').html(durationText);
+    jQuery('.rbfw-duration-sd > .rbfw-single-right-heading .item-content').text(durationText);
     jQuery('.rbfw-duration-sd .rbfw-duration-start-date').show();
-    jQuery('.rbfw-duration-sd .rbfw-duration-start-date .item-content').html(startDateText);
+    jQuery('.rbfw-duration-sd .rbfw-duration-start-date .item-content').text(startDateText);
     jQuery('.rbfw-duration-sd .rbfw-duration-end-date').show();
-    jQuery('.rbfw-duration-sd .rbfw-duration-end-date .item-content').html(endDateText);
+    jQuery('.rbfw-duration-sd .rbfw-duration-end-date .item-content').text(endDateText);
 }
 
 function calculateTotal() {  
