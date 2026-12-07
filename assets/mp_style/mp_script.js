@@ -192,18 +192,25 @@ function content_icon_change(currentTarget) {
 		currentTarget.find('[data-icon]').toggleClass(closeIcon).toggleClass(openIcon);
 	}
 }
+/**
+ * Toggle the [data-text] label between data-open-text and data-close-text.
+ * Both attributes are plain-text labels and can come from post content, so
+ * they are read raw and written with .text(): markup in them is shown as
+ * text and never becomes live DOM.
+ */
 function content_text_change(currentTarget) {
-	let openText = currentTarget.data('open-text');
+	let openText = currentTarget.attr('data-open-text');
 	openText = openText ? openText.toString() : '';
-	let closeText = currentTarget.data('close-text');
-	closeText = closeText ? closeText : '';
+	let closeText = currentTarget.attr('data-close-text');
+	closeText = closeText ? closeText.toString() : '';
 	if (openText || closeText) {
-		let text = currentTarget.find('[data-text]').html();
-		text = text ? text.toString() : ''
+		let textTarget = currentTarget.find('[data-text]');
+		let text = textTarget.first().text();
+		text = text ? text.toString() : '';
 		if (text !== openText) {
-			currentTarget.find('[data-text]').html(openText);
+			textTarget.text(openText);
 		} else {
-			currentTarget.find('[data-text]').html(closeText);
+			textTarget.text(closeText);
 		}
 	}
 }
