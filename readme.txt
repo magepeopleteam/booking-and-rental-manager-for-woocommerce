@@ -3,7 +3,7 @@ Contributors: magepeopleteam, aamahin, raselsha, rabiul042
 Plugin link: https://mage-people.com/
 Tags: woocommerce rental, rental booking, booking calendar, car rental, bike rental
 Requires at least: 5.3
-Stable tag: 2.8.8
+Stable tag: 2.8.9
 Tested up to: 7.0
 Requires PHP: 7.0
 License: GPLv2 or later
@@ -195,6 +195,15 @@ Appneck SDK *does not gather any data by default.* The SDK only starts gathering
 Learn more about how [Appsero collects and uses data](https://appneck.com/privacy-policy/).
 
 == Changelog ==
+= 2.8.9 =
+* New: Support Multi-Day Price Saver on Multiple Items rentals.
+* New: Add Global Extra Services Cleanup tool and fix empty meta deletion.
+* Improvement: Rbfw: Fix PM times in multiple-item duration summaries.
+* Improvement: Rbfw: Stop attributes in post content from running script.
+* Fix: Validate pickup/drop-off locations and escape order item meta.
+* Fix: Derive rbfw enable time slot server-side from item meta.
+* Fix: Muffin features Show less + overlap, location names instead of slugs, primary-colour hover/calendar.
+
 = 2.8.8 =
 * Security: Tab labels, gallery captions, calendar tooltips and the single-day duration summary are written as plain text, so `data-*`, `alt` and `title` attributes in post content can no longer run script when a Contributor's post is viewed or previewed. Thanks to AndrewN for reporting this issue.
 
