@@ -831,6 +831,15 @@
         overflow: hidden;
         position: relative;
     }
+    div.superSlider .sliderPopup .sliderAllItem [data-bg-image] {
+        background-size: contain;
+        background-repeat: no-repeat;
+        background-position: center center;
+    }
+    div.superSlider .sliderPopup .sliderAllItem [data-bg-image]:hover {
+        -ms-transform: none;
+        transform: none;
+    }
     div.superSlider .sliderPopup .sliderAllItem img {
         width: auto;
         height: 100%;
@@ -863,6 +872,11 @@
         position: relative;
         width: 80%;
         max-width: 100vh;
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 200px;
     }
     div.superSlider .sliderPopup .slideIndicator {
         margin: 0;

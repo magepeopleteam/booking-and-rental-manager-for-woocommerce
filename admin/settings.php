@@ -260,6 +260,26 @@ function rbfw_settings_sec_fields_basic( $default_fields ) {
             ),
 
             array(
+                'name'    => 'rbfw_share_platforms',
+                'label'   => esc_html__( 'Share Platforms', 'booking-and-rental-manager-for-woocommerce' ),
+                'desc'    => esc_html__( 'Select which social platforms appear in the Share section on single rental pages.', 'booking-and-rental-manager-for-woocommerce' ),
+                'type'    => 'multicheck',
+                'default' => array(
+                    'facebook'  => 'facebook',
+                    'twitter'   => 'twitter',
+                    'pinterest' => 'pinterest',
+                    'linkedin'  => 'linkedin',
+                ),
+                'options' => array(
+                    'facebook'  => esc_html__( 'Facebook', 'booking-and-rental-manager-for-woocommerce' ),
+                    'twitter'   => esc_html__( 'X (Twitter)', 'booking-and-rental-manager-for-woocommerce' ),
+                    'pinterest' => esc_html__( 'Pinterest', 'booking-and-rental-manager-for-woocommerce' ),
+                    'linkedin'  => esc_html__( 'LinkedIn', 'booking-and-rental-manager-for-woocommerce' ),
+                    'whatsapp'  => esc_html__( 'WhatsApp', 'booking-and-rental-manager-for-woocommerce' ),
+                ),
+            ),
+
+            array(
                 'name' => 'pricing_display_for_listing',
                 'label' => esc_html__( 'Pricing display for listing', 'booking-and-rental-manager-for-woocommerce' ),
                 'desc' => esc_html__( "Pricing display for listing.", 'booking-and-rental-manager-for-woocommerce' ),

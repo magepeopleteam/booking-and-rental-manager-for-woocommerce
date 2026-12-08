@@ -81,10 +81,7 @@
                             <span class="rbfw_muff_hero_price_label">/ <?php echo esc_html( $prices_start_at ); ?></span>
                         </div>
 					<?php endif; ?>
-                    <a href="#rbfw_muff_booking_form" class="rbfw_muff_hero_book_btn">
-                        <i class="fas fa-calendar-check"></i>
-                        <?php esc_html_e( 'Book Now', 'booking-and-rental-manager-for-woocommerce' ); ?>
-                    </a>
+                    <?php rbfw_fd_hero_book_btn( '#rbfw_muff_booking_form', 'muffin' ); ?>
                 </div>
             </div>
         </div>

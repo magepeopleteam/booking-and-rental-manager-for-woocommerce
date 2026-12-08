@@ -934,44 +934,85 @@ function rbfw_url_exclude_search_engine() {
 	function rbfw_post_share_meta( $post_id ) {
 		// Check if share section is enabled in settings
 		$share_section_enabled = rbfw_get_option('rbfw_share_section_enable', 'rbfw_basic_gen_settings', 'yes');
-		
+
 		// If share section is disabled, don't display it
 		if ( $share_section_enabled !== 'yes' ) {
 			return;
 		}
-		
-		// Get current post URL
-		$rbfwURL = urlencode( get_permalink() );
-		// Get current post title
-		$rbfwTitle = htmlspecialchars( urlencode( html_entity_decode( get_the_title(), ENT_COMPAT, 'UTF-8' ) ), ENT_COMPAT, 'UTF-8' );
-		// $rbfwTitle = str_replace( ' ', '%20', get_the_title());
-		// Get Post Thumbnail for pinterest
-		$rbfwThumbnail    = wp_get_attachment_image_src( get_post_thumbnail_id( $post_id ), 'full' );
-		$twitter_username = '';
-		// sharing URL
-		$twitterURL   = 'https://twitter.com/intent/tweet?text=' . $rbfwTitle . '&amp;url=' . $rbfwURL . '&amp;via=' . $twitter_username;
-		$facebookURL  = 'https://www.facebook.com/sharer/sharer.php?u=' . $rbfwURL;
-		$linkedInURL  = 'https://www.linkedin.com/shareArticle?mini=true&url=' . $rbfwURL . '&amp;title=' . $rbfwTitle;
-		$pinterestURL = 'https://www.pinterest.com/pin/create/button/?url=' . $rbfwURL . '&amp;media=';
-		if ( $rbfwThumbnail ) {
-			$pinterestURL .= $rbfwThumbnail[0];
+
+		$gen_settings      = get_option( 'rbfw_basic_gen_settings', array() );
+		$default_platforms = array( 'facebook', 'twitter', 'pinterest', 'linkedin' );
+		if ( is_array( $gen_settings ) && array_key_exists( 'rbfw_share_platforms', $gen_settings ) ) {
+			$enabled_platforms = is_array( $gen_settings['rbfw_share_platforms'] )
+				? array_values( array_filter( $gen_settings['rbfw_share_platforms'] ) )
+				: array();
+		} else {
+			$enabled_platforms = $default_platforms;
 		}
-		$pinterestURL .= '&amp;description=' . $rbfwTitle; ?>
-		
+
+		// Get current post URL & title
+		$rbfwURL       = rawurlencode( get_permalink( $post_id ) );
+		$rbfwTitle     = rawurlencode( html_entity_decode( get_the_title( $post_id ), ENT_COMPAT, 'UTF-8' ) );
+		$rbfwThumbnail = wp_get_attachment_image_src( get_post_thumbnail_id( $post_id ), 'full' );
+		$media_url     = $rbfwThumbnail ? rawurlencode( $rbfwThumbnail[0] ) : '';
+
+		// Bundled Font Awesome is 6.1.1 (pre-X rebrand), so render the X mark inline.
+		$x_svg = '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>';
+
+		$all_platforms = array(
+			'facebook'  => array(
+				'url'   => 'https://www.facebook.com/sharer/sharer.php?u=' . $rbfwURL,
+				'label' => __( 'Share on Facebook', 'booking-and-rental-manager-for-woocommerce' ),
+				'icon'  => '<i class="fab fa-facebook-f" aria-hidden="true"></i>',
+			),
+			'twitter'   => array(
+				'url'   => 'https://x.com/intent/tweet?text=' . $rbfwTitle . '&url=' . $rbfwURL,
+				'label' => __( 'Share on X', 'booking-and-rental-manager-for-woocommerce' ),
+				'icon'  => $x_svg,
+			),
+			'pinterest' => array(
+				'url'   => 'https://www.pinterest.com/pin/create/button/?url=' . $rbfwURL . '&media=' . $media_url . '&description=' . $rbfwTitle,
+				'label' => __( 'Share on Pinterest', 'booking-and-rental-manager-for-woocommerce' ),
+				'icon'  => '<i class="fab fa-pinterest-p" aria-hidden="true"></i>',
+			),
+			'linkedin'  => array(
+				'url'   => 'https://www.linkedin.com/shareArticle?mini=true&url=' . $rbfwURL . '&title=' . $rbfwTitle,
+				'label' => __( 'Share on LinkedIn', 'booking-and-rental-manager-for-woocommerce' ),
+				'icon'  => '<i class="fab fa-linkedin" aria-hidden="true"></i>',
+			),
+			'whatsapp'  => array(
+				'url'   => 'https://wa.me/?text=' . $rbfwTitle . '%20' . $rbfwURL,
+				'label' => __( 'Share on WhatsApp', 'booking-and-rental-manager-for-woocommerce' ),
+				'icon'  => '<i class="fab fa-whatsapp" aria-hidden="true"></i>',
+			),
+		);
+
+		$platforms_to_render = array();
+		foreach ( $enabled_platforms as $slug ) {
+			if ( isset( $all_platforms[ $slug ] ) ) {
+				$platforms_to_render[ $slug ] = $all_platforms[ $slug ];
+			}
+		}
+
+		/**
+		 * Filter the social platforms rendered in the single rental Share bar.
+		 *
+		 * @param array $platforms_to_render Associative array of slug => [url, label, icon].
+		 * @param int   $post_id             Rental item post ID.
+		 */
+		$platforms_to_render = apply_filters( 'rbfw_post_share_platforms', $platforms_to_render, $post_id );
+
+		if ( empty( $platforms_to_render ) ) {
+			return;
+		}
+		?>
         <div class="rbfw-post-sharing">
-			<span><?php _e('Share','booking-and-rental-manager-for-woocommerce') ?></span>
-            <a href="<?php echo esc_url( $facebookURL ); ?>">
-                <i class="fab fa-facebook-f"></i>
-            </a>
-            <a href="<?php echo esc_url( $twitterURL ); ?>">
-                <i class="fab fa-twitter"></i>
-            </a>
-            <a href="<?php echo esc_url( $pinterestURL ); ?>">
-                <i class="fab fa-pinterest-p"></i>
-            </a>
-            <a href="<?php echo esc_url( $linkedInURL ); ?>">
-                <i class="fab fa-linkedin"></i>
-            </a>
+			<span><?php esc_html_e('Share','booking-and-rental-manager-for-woocommerce'); ?></span>
+			<?php foreach ( $platforms_to_render as $platform ) : ?>
+				<a href="<?php echo esc_url( $platform['url'] ); ?>" target="_blank" rel="noopener noreferrer" aria-label="<?php echo esc_attr( $platform['label'] ); ?>" title="<?php echo esc_attr( $platform['label'] ); ?>">
+					<?php echo $platform['icon']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static icon markup. ?>
+				</a>
+			<?php endforeach; ?>
         </div>
 		<?php
 	}

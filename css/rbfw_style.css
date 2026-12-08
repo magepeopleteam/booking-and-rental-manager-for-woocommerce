@@ -960,6 +960,12 @@ div.mp_default_theme {
     margin: 30px 0;
 }
 
+div.mp_default_theme .mpContainer {
+    padding-left: 20px;
+    padding-right: 20px;
+    box-sizing: border-box;
+}
+
 div.mp_details_page {
     display: -webkit-box;
     display: -webkit-flex;
@@ -971,8 +977,7 @@ div.mp_details_page {
 
 div.mp_left_section {
     background: #fff;
-    padding: 10px;
-    padding-top: 0;
+    padding: 16px;
 }
 
 
@@ -1415,8 +1420,14 @@ div.mp_left_section {
     line-height: 30px;
     display: flex;
     flex-direction: column;
+    align-items: center;
     justify-content: center;
     transition: all 0.3s ease-in-out;
+}
+.rbfw-post-sharing a svg {
+    display: block;
+    width: 12px;
+    height: 12px;
 }
 
 .rbfw-post-sharing a:hover {
@@ -4489,10 +4500,10 @@ table.rbfw_bikecarsd_price_table tbody span.rbfw_bikecarsd_type_price {
 
 .rbfw_muffin_template {
     max-width: 1440px;
-    margin: 30px 0;
     max-width: var(--template-max-width);
-    margin: auto;
-    margin-top: 30px;
+    margin: 30px auto 0;
+    padding: 20px;
+    box-sizing: border-box;
     background-color: var(--rbfw_muff_color1);
 }
 
@@ -4688,7 +4699,7 @@ table.rbfw_bikecarsd_price_table tbody span.rbfw_bikecarsd_type_price {
     width: 18px;
     height: 18px;
     background: none;
-    color: var(--rbfw_color_primary);
+    color: var(--rbfw-feature-icon-color, var(--rbfw_color_primary));
     border-radius: 0;
     display: inline-flex;
     align-items: center;
@@ -8193,7 +8204,7 @@ body.single-rbfw_item div.ast-container {
     pointer-events: all;
 }
 .rbfw_muff_hero_title {
-    color: #fff;
+    color: var(--rbfw-hero-title-color, #fff);
     font-size: 28px;
     font-weight: 700;
     margin: 0 0 8px;
@@ -8218,7 +8229,7 @@ body.single-rbfw_item div.ast-container {
     margin-bottom: 18px;
 }
 .rbfw_muff_hero_price_amount {
-    color: #fff;
+    color: var(--rbfw-hero-price-color, #fff);
     font-size: 22px;
     font-weight: 700;
     text-shadow: 0 1px 3px rgba(0,0,0,0.4);
@@ -8229,10 +8240,11 @@ body.single-rbfw_item div.ast-container {
     font-weight: inherit;
 }
 .rbfw_muff_hero_price_label {
-    color: rgba(255,255,255,0.85);
+    color: var(--rbfw-hero-price-label-color, rgba(255,255,255,0.85));
     font-size: 14px;
 }
-.rbfw_muff_hero_book_btn {
+.rbfw_muff_hero_book_btn,
+.mpStyle .rbfw_muff_hero_content a.rbfw_muff_hero_book_btn {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -8245,12 +8257,14 @@ body.single-rbfw_item div.ast-container {
     font-weight: 600;
     text-decoration: none;
     border: 2px solid #fff;
-    transition: background 0.2s, color 0.2s;
+    transition: background 0.2s, color 0.2s, opacity 0.2s;
 }
-.rbfw_muff_hero_book_btn:hover {
-    background: transparent;
-    color: #fff;
+.rbfw_muff_hero_book_btn:hover,
+.mpStyle .rbfw_muff_hero_content a.rbfw_muff_hero_book_btn:hover {
+    background: transparent !important;
+    color: #fff !important;
     text-decoration: none;
+    opacity: 1;
 }
 /* Numbered badges on showcase thumbnails */
 .rbfw_muffin_template .sliderShowcase.style_1 {
@@ -10795,8 +10809,8 @@ i.fas.fa-minus {
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    background: #ecfdf3;
-    color: #16a34a;
+    background: var(--rbfw-feature-icon-bg, #ecfdf3);
+    color: var(--rbfw-feature-icon-color, #16a34a);
     font-size: 10px;
 }
 
@@ -11932,7 +11946,7 @@ i.fas.fa-minus {
 }
 .rbfw_default_hero_badge i { font-size: 10px; }
 .rbfw_default_hero_title {
-    color: #fff;
+    color: var(--rbfw-hero-title-color, #fff);
     font-size: 36px;
     font-weight: 800;
     line-height: 1.15;
@@ -11940,7 +11954,7 @@ i.fas.fa-minus {
     text-shadow: 0 2px 10px rgba(0,0,0,0.25);
 }
 .rbfw_default_hero_desc {
-    color: rgba(255,255,255,0.78);
+    color: var(--rbfw-hero-desc-color, rgba(255,255,255,0.78));
     font-size: 13px;
     line-height: 1.55;
     margin: 0 0 18px;
@@ -11949,7 +11963,7 @@ i.fas.fa-minus {
     margin-bottom: 12px;
 }
 .rbfw_default_hero_price_label {
-    color: rgba(255,255,255,0.70);
+    color: var(--rbfw-hero-price-label-color, rgba(255,255,255,0.70));
     font-size: 11px;
     font-weight: 600;
     text-transform: uppercase;
@@ -11957,7 +11971,7 @@ i.fas.fa-minus {
     margin-bottom: 4px;
 }
 .rbfw_default_hero_price_amount {
-    color: #e03248;
+    color: var(--rbfw-hero-price-color, #ffffff);
     font-size: 30px;
     font-weight: 800;
     line-height: 1;
@@ -11968,12 +11982,13 @@ i.fas.fa-minus {
     font-size: inherit;
     font-weight: inherit;
 }
-.rbfw_default_hero_book_btn {
+.rbfw_default_hero_book_btn,
+.mpStyle .rbfw_default_hero_content a.rbfw_default_hero_book_btn {
     display: inline-flex;
     align-items: center;
     gap: 8px;
     background: #fff;
-    color: #0f172a !important;
+    color: #0f172a;
     font-size: 15px;
     font-weight: 700;
     padding: 13px 24px;
@@ -11986,7 +12001,8 @@ i.fas.fa-minus {
     opacity: 1 !important;
     width: fit-content;
 }
-.rbfw_default_hero_book_btn:hover {
+.rbfw_default_hero_book_btn:hover,
+.mpStyle .rbfw_default_hero_content a.rbfw_default_hero_book_btn:hover {
     background: #f1f5f9;
     transform: translateY(-1px);
     opacity: 1 !important;
@@ -12040,6 +12056,16 @@ i.fas.fa-minus {
     }
     .rbfw_default_hero_price_label {
         color: rgba(0, 0, 0, 0.55);
+    }
+    .rbfw_default_hero_price_amount {
+        color: #0f172a;
+    }
+    div.mp_default_theme .mpContainer {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+    .rbfw_muffin_template {
+        padding: 16px;
     }
 }
 /* === End Default Template Hero Banner === */
@@ -15140,7 +15166,8 @@ button.rbfw_resort_book_now_btn.rbfw_disabled_button,
     gap: 8px;
     margin: 10px 0 14px;
 }
-.rbfw-item-category {
+.rbfw-item-category,
+.mpStyle .rbfw-item-categories a.rbfw-item-category {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -15157,10 +15184,13 @@ button.rbfw_resort_book_now_btn.rbfw_disabled_button,
     transition: background-color .18s ease, border-color .18s ease, transform .18s ease;
 }
 .rbfw-item-category:hover,
-.rbfw-item-category:focus {
+.rbfw-item-category:focus,
+.mpStyle .rbfw-item-categories a.rbfw-item-category:hover,
+.mpStyle .rbfw-item-categories a.rbfw-item-category:focus {
     background: var(--rbfw_color_primary, #ff3726);
     border-color: var(--rbfw_color_primary, #ff3726);
     color: #fff;
+    opacity: 1;
     transform: translateY(-1px);
 }
 .rbfw-item-category i { font-size: 10px; opacity: .85; }
