@@ -82,54 +82,55 @@ function loadBgImage() {
 			}
 		}
 	});
-	jQuery('body').find('div.mpStyle .sliderAllItem').each(function () {
+	jQuery('body').find('div.mpStyle .sliderAllItem:visible').each(function () {
 		let target = jQuery(this);
-		mpwem_slider_resize(target)
+		mpwem_slider_resize(target);
 	});
 	return true;
 }
 function mpwem_slider_resize(target) {
+	let main_div_width = target.innerWidth();
+	if (!main_div_width || main_div_width <= 0) {
+		return;
+	}
 	let all_height = [];
 	let totalHeight = 0;
 	let imgCount = 0;
-	let main_div_width = target.innerWidth();
-	//console.log(main_div_width);
 	let item_count = target.find('.sliderItem').length;
+	let isPopup = target.closest('.sliderPopup').length > 0;
 	target.find('[data-bg-image]').each(function () {
-		let width = jQuery(this).outerWidth();
-		let height = jQuery(this).outerHeight();
-		// if (jQuery(this).css('background-image') === 'none' || width === 0 || height === 0) {
-		let bg_url = jQuery(this).data('bg-image');
+		let $el = jQuery(this);
+		let bg_url = $el.data('bg-image');
 		if (!bg_url || bg_url.width === 0 || bg_url.width === 'undefined') {
 			bg_url = mp_empty_image_url;
 		}
-		let imgWidth = jQuery(this).data('width');
-		let imgHeight = jQuery(this).data('height');
-		all_height.push(imgHeight);
-		totalHeight = totalHeight + (imgHeight * main_div_width) / imgWidth;
+		let imgWidth = parseFloat($el.data('width')) || 0;
+		let imgHeight = parseFloat($el.data('height')) || 0;
+		let computedH = (imgWidth > 0 && imgHeight > 0)
+			? (imgHeight * main_div_width) / imgWidth
+			: main_div_width * 0.65;
+		all_height.push(computedH);
+		totalHeight = totalHeight + computedH;
 		imgCount++;
 		if (imgCount === item_count) {
 			let slider_height_type = target.closest('.superSlider').find('input[name="slider_height_type"]').val();
 			let height_content = totalHeight / imgCount;
 			if (slider_height_type === 'min') {
 				height_content = Math.min(...all_height);
-				target.find('.sliderItem').css({"min-height": height_content});
-				target.find('.sliderItem').css({"max-height": height_content});
 			} else if (slider_height_type === 'max') {
 				height_content = Math.max(...all_height);
-				target.find('.sliderItem').css({"min-height": height_content});
-				target.find('.sliderItem').css({"max-height": height_content});
-			} else {
-				target.find('.sliderItem').css({"min-height": height_content});
-				target.find('.sliderItem').css({"max-height": height_content});
 			}
+			if (isPopup) {
+				let maxPopupH = Math.max(260, Math.round(window.innerHeight * 0.65));
+				height_content = Math.min(height_content, maxPopupH);
+			}
+			target.find('.sliderItem').css({"min-height": height_content, "max-height": height_content});
 			target.css({"max-height": height_content});
 			target.siblings('.sliderShowcase').css({"max-height": height_content});
 		}
-		jQuery(this).css('background-image', 'url("' + bg_url + '")').promise().done(function () {
+		$el.css('background-image', 'url("' + bg_url + '")').promise().done(function () {
 			dLoaderRemove(jQuery(this));
 		});
-		// }
 	});
 }
 function mp_resize_bg_image_area(target, bg_url) {
@@ -563,9 +564,15 @@ function mp_all_content_change($this) {
 	//popup
 	$(document).on('click', '.superSlider [data-target-popup]', function () {
 		let target = $(this).data('target-popup');
-		let activeItem = $(this).data('slide-index');
-		$('body').addClass('noScroll').find('[data-popup="' + target + '"]').addClass('in').promise().done(function () {
-			sliderItemActive($(this), activeItem);
+		let activeItem = parseInt($(this).data('slide-index'), 10) || 1;
+		let $popup = $(this).closest('.superSlider').find('[data-popup="' + target + '"]').first();
+		if (!$popup.length) {
+			$popup = $('body').find('[data-popup="' + target + '"]').first();
+		}
+		$('body').addClass('noScroll');
+		$popup.addClass('in');
+		requestAnimationFrame(function () {
+			sliderItemActive($popup, activeItem);
 			loadBgImage();
 		});
 	});

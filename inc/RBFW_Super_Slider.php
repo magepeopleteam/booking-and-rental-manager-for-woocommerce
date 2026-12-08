@@ -81,9 +81,19 @@
 			public function post_thumbnail( $image_id = '' ) {
 				$thumbnail = RBFW_Function::get_image_url( '', $image_id );
 				if ( $thumbnail ) {
+					$dims   = $this->get_image_dimensions( $image_id );
+					$width  = $dims[0];
+					$height = $dims[1];
 					?>
-                    <div class="superSlider">
-                        <div data-bg-image="<?php echo esc_html( $thumbnail ); ?>"></div>
+                    <div class="superSlider placeholder_area fdColumn">
+                        <div class="dFlex">
+                            <div class="sliderAllItem">
+                                <div class="sliderItem activeSlide" data-slide-index="1" data-target-popup="superSlider" data-placeholder>
+                                    <div data-bg-image="<?php echo esc_attr( $thumbnail ); ?>" data-width="<?php echo esc_attr( $width ); ?>" data-height="<?php echo esc_attr( $height ); ?>"></div>
+                                </div>
+                            </div>
+                        </div>
+						<?php $this->slider_popup( get_the_id(), array( $image_id ) ); ?>
                     </div>
 					<?php
 				} else {
@@ -99,6 +109,36 @@
 				}
 			}
 
+			/**
+			 * Resolve image width and height from WordPress attachment metadata or local file
+			 * instead of getimagesize($url) over HTTP, which fails when allow_url_fopen is off
+			 * or loopback requests are blocked.
+			 *
+			 * @param int|string $attachment_id Attachment post ID.
+			 * @return int[] [width, height]
+			 */
+			private function get_image_dimensions( $attachment_id ) {
+				$id = absint( $attachment_id );
+				if ( $id ) {
+					$src = wp_get_attachment_image_src( $id, 'large' );
+					if ( is_array( $src ) && ! empty( $src[1] ) && ! empty( $src[2] ) ) {
+						return array( (int) $src[1], (int) $src[2] );
+					}
+					$meta = wp_get_attachment_metadata( $id );
+					if ( is_array( $meta ) && ! empty( $meta['width'] ) && ! empty( $meta['height'] ) ) {
+						return array( (int) $meta['width'], (int) $meta['height'] );
+					}
+					$file = get_attached_file( $id );
+					if ( $file && file_exists( $file ) ) {
+						$size = @getimagesize( $file );
+						if ( is_array( $size ) && ! empty( $size[0] ) && ! empty( $size[1] ) ) {
+							return array( (int) $size[0], (int) $size[1] );
+						}
+					}
+				}
+				return array( 0, 0 );
+			}
+
 			public function slider_all_item( $image_ids, $popup_slider_icon = '' ) {
 				if ( is_array( $image_ids ) && sizeof( $image_ids ) > 0 ) {
 					?>
@@ -109,13 +149,9 @@
 								$image_url = RBFW_Function::get_image_url( '', $id, 'large' );
 								if ( $image_url ) {
 									$image_url = $image_url ?: RBFW_PLUGIN_URL . '/assets/images/no_image.png';
-									$size      = getimagesize( $image_url );
-									$width     = 0;
-									$height    = 0;
-									if ( $size ) {
-										$width  = $size[0];
-										$height = $size[1];
-									}
+									$dims      = $this->get_image_dimensions( $id );
+									$width     = $dims[0];
+									$height    = $dims[1];
 									?>
                                     <div class="sliderItem" data-slide-index="<?php echo esc_html( $count ); ?>" data-target-popup="superSlider" data-placeholder>
                                         <div data-bg-image="<?php echo esc_html( $image_url ); ?>" data-width="<?php echo esc_html( $width ); ?>" data-height="<?php echo esc_html( $height ); ?>"></div>
@@ -168,7 +204,7 @@
 						<?php
 					} elseif ( $count == 4 ) {
 						?>
-                        <div class="sliderShowcaseItem" data-target-popup="superSlider" data-placeholder>
+                        <div class="sliderShowcaseItem" data-target-popup="superSlider" data-slide-index="<?php echo esc_attr( $count ); ?>" data-placeholder>
                             <div data-bg-image="<?php echo esc_html( $image_url ); ?>"></div>
                             <div class="sliderMoreItem">
                                 <span class="fas fa-plus"></span>
@@ -248,7 +284,7 @@
                             <div class="popupFooter">
 								<?php
 									$indicator = RBFW_Function::get_settings( 'super_slider_popup_image_indicator', 'super_slider_settings', 'on' );
-									if ( $indicator == 'on' ) {
+									if ( $indicator == 'on' && sizeof( $image_ids ) > 1 ) {
 										$this->image_indicator( $image_ids );
 									}
 								?>

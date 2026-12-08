@@ -27,10 +27,22 @@ if ( ! function_exists( 'rbfw_fd_defaults' ) ) {
 	function rbfw_fd_defaults() {
 		return array(
 			// Hero "Best Seller" badge (single item hero overlay).
-			'hero_badge_show'    => 'on',
-			'hero_badge_text'    => __( 'Best Seller', 'booking-and-rental-manager-for-woocommerce' ),
-			'hero_badge_bg'      => '#e03248',
-			'hero_badge_color'   => '#ffffff',
+			'hero_badge_show'       => 'on',
+			'hero_badge_text'       => __( 'Best Seller', 'booking-and-rental-manager-for-woocommerce' ),
+			'hero_badge_bg'         => '#e03248',
+			'hero_badge_color'      => '#ffffff',
+			// Hero overlay text & "Book Now" anchor button.
+			'hero_title_color'      => '#ffffff',
+			'hero_desc_color'       => '#e2e8f0',
+			'hero_price_label_color'=> '#e2e8f0',
+			'hero_price_color'      => '#ffffff',
+			'hero_book_btn_show'    => 'on',
+			'hero_book_btn_text'    => __( 'Book Now', 'booking-and-rental-manager-for-woocommerce' ),
+			'hero_book_btn_bg'      => '#ffffff',
+			'hero_book_btn_color'   => '#0f172a',
+			// Feature list tick icons.
+			'feature_icon_color'    => '#16a34a',
+			'feature_icon_bg'       => '#ecfdf3',
 			// "Available Today" badge (booking summary).
 			'avail_badge_show'   => 'on',
 			'avail_badge_text'   => __( 'Available Today', 'booking-and-rental-manager-for-woocommerce' ),
@@ -139,6 +151,63 @@ if ( ! function_exists( 'rbfw_fd_hero_badge' ) ) {
 			$style ? ' style="' . esc_attr( $style ) . '"' : '',
 			esc_html( rbfw_fd_opt( 'hero_badge_text' ) )
 		);
+	}
+}
+
+/** Hero "Book Now" jump-to-form button (single item hero overlay). */
+if ( ! function_exists( 'rbfw_fd_hero_book_btn' ) ) {
+	function rbfw_fd_hero_book_btn( $target = '#rbfw_default_booking_form', $layout = 'default' ) {
+		if ( ! rbfw_fd_is_on( 'hero_book_btn_show' ) ) {
+			return;
+		}
+		$bg    = rbfw_fd_opt( 'hero_book_btn_bg' );
+		$fg    = rbfw_fd_opt( 'hero_book_btn_color' );
+		$style = '';
+		if ( '' !== $bg ) {
+			$style .= 'background:' . $bg . ';border-color:' . $bg . ';';
+		}
+		if ( '' !== $fg ) {
+			$style .= 'color:' . $fg . ';';
+		}
+		$label = rbfw_fd_opt( 'hero_book_btn_text' );
+		if ( 'muffin' === $layout ) {
+			printf(
+				'<a href="%1$s" class="rbfw_muff_hero_book_btn"%2$s><i class="fas fa-calendar-check"></i> %3$s</a>',
+				esc_attr( $target ),
+				$style ? ' style="' . esc_attr( $style ) . '"' : '',
+				esc_html( $label )
+			);
+			return;
+		}
+		printf(
+			'<a href="%1$s" class="rbfw_default_hero_book_btn"%2$s>%3$s <i class="fas fa-chevron-right"></i></a>',
+			esc_attr( $target ),
+			$style ? ' style="' . esc_attr( $style ) . '"' : '',
+			esc_html( $label )
+		);
+	}
+}
+
+/** Expose Front-end Display hero/feature colours as CSS custom properties. */
+add_action( 'rbfw_frontend_enqueue_scripts', 'rbfw_fd_inline_styles', 20 );
+if ( ! function_exists( 'rbfw_fd_inline_styles' ) ) {
+	function rbfw_fd_inline_styles() {
+		$vars = array(
+			'--rbfw-hero-title-color'       => rbfw_fd_opt( 'hero_title_color' ),
+			'--rbfw-hero-desc-color'        => rbfw_fd_opt( 'hero_desc_color' ),
+			'--rbfw-hero-price-label-color' => rbfw_fd_opt( 'hero_price_label_color' ),
+			'--rbfw-hero-price-color'       => rbfw_fd_opt( 'hero_price_color' ),
+			'--rbfw-feature-icon-color'     => rbfw_fd_opt( 'feature_icon_color' ),
+			'--rbfw-feature-icon-bg'        => rbfw_fd_opt( 'feature_icon_bg' ),
+		);
+		$css = ':root{';
+		foreach ( $vars as $prop => $val ) {
+			if ( '' !== $val ) {
+				$css .= $prop . ':' . wp_strip_all_tags( $val ) . ';';
+			}
+		}
+		$css .= '}';
+		wp_add_inline_style( 'rbfw-style', $css );
 	}
 }
 
@@ -284,6 +353,73 @@ function rbfw_fd_register_fields( $fields ) {
 			'label'   => esc_html__( 'Hero Badge — Text Colour', 'booking-and-rental-manager-for-woocommerce' ),
 			'type'    => 'color',
 			'default' => $d['hero_badge_color'],
+		),
+		// ── Hero overlay text & "Book Now" button ──
+		array(
+			'name'    => 'hero_title_color',
+			'label'   => esc_html__( 'Hero Title — Text Colour', 'booking-and-rental-manager-for-woocommerce' ),
+			'desc'    => esc_html__( 'Text colour for the item title shown over the main hero image.', 'booking-and-rental-manager-for-woocommerce' ),
+			'type'    => 'color',
+			'default' => $d['hero_title_color'],
+		),
+		array(
+			'name'    => 'hero_desc_color',
+			'label'   => esc_html__( 'Hero Subtitle — Text Colour', 'booking-and-rental-manager-for-woocommerce' ),
+			'desc'    => esc_html__( 'Text colour for the subtitle shown over the main hero image.', 'booking-and-rental-manager-for-woocommerce' ),
+			'type'    => 'color',
+			'default' => $d['hero_desc_color'],
+		),
+		array(
+			'name'    => 'hero_price_label_color',
+			'label'   => esc_html__( 'Hero Price Label — Colour', 'booking-and-rental-manager-for-woocommerce' ),
+			'type'    => 'color',
+			'default' => $d['hero_price_label_color'],
+		),
+		array(
+			'name'    => 'hero_price_color',
+			'label'   => esc_html__( 'Hero Price — Colour', 'booking-and-rental-manager-for-woocommerce' ),
+			'type'    => 'color',
+			'default' => $d['hero_price_color'],
+		),
+		array(
+			'name'    => 'hero_book_btn_show',
+			'label'   => esc_html__( 'Hero Book Now Button — Show', 'booking-and-rental-manager-for-woocommerce' ),
+			'desc'    => esc_html__( 'Show or hide the "Book Now" anchor button over the main hero image (scrolls to the booking form).', 'booking-and-rental-manager-for-woocommerce' ),
+			'type'    => 'checkbox',
+			'default' => $d['hero_book_btn_show'],
+		),
+		array(
+			'name'    => 'hero_book_btn_text',
+			'label'   => esc_html__( 'Hero Book Now Button — Text', 'booking-and-rental-manager-for-woocommerce' ),
+			'type'    => 'text',
+			'default' => $d['hero_book_btn_text'],
+		),
+		array(
+			'name'    => 'hero_book_btn_bg',
+			'label'   => esc_html__( 'Hero Book Now Button — Background', 'booking-and-rental-manager-for-woocommerce' ),
+			'type'    => 'color',
+			'default' => $d['hero_book_btn_bg'],
+		),
+		array(
+			'name'    => 'hero_book_btn_color',
+			'label'   => esc_html__( 'Hero Book Now Button — Text Colour', 'booking-and-rental-manager-for-woocommerce' ),
+			'type'    => 'color',
+			'default' => $d['hero_book_btn_color'],
+		),
+		// ── Feature tick icons ──
+		array(
+			'name'    => 'feature_icon_color',
+			'label'   => esc_html__( 'Feature Tick Icon — Colour', 'booking-and-rental-manager-for-woocommerce' ),
+			'desc'    => esc_html__( 'Colour of the tick/feature icons in the features list.', 'booking-and-rental-manager-for-woocommerce' ),
+			'type'    => 'color',
+			'default' => $d['feature_icon_color'],
+		),
+		array(
+			'name'    => 'feature_icon_bg',
+			'label'   => esc_html__( 'Feature Tick Icon — Background', 'booking-and-rental-manager-for-woocommerce' ),
+			'desc'    => esc_html__( 'Circular badge background behind feature icons on the Default layout.', 'booking-and-rental-manager-for-woocommerce' ),
+			'type'    => 'color',
+			'default' => $d['feature_icon_bg'],
 		),
 		// ── "Available Today" badge ──
 		array(

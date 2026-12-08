@@ -66,10 +66,7 @@
 									<div class="rbfw_default_hero_price_amount"><?php echo wp_kses( wc_price( $rbfw_default_hero_price ), rbfw_allowed_html() ); ?></div>
 								</div>
 								<?php endif; ?>
-								<a href="#rbfw_default_booking_form" class="rbfw_default_hero_book_btn">
-									<?php esc_html_e( 'Book Now', 'booking-and-rental-manager-for-woocommerce' ); ?>
-									<i class="fas fa-chevron-right"></i>
-								</a>
+								<?php rbfw_fd_hero_book_btn( '#rbfw_default_booking_form', 'default' ); ?>
 							</div>
 						</div>
                     </div>
