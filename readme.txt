@@ -163,6 +163,34 @@ Yes. Multi-item rentals are supported, including separate quantities for multipl
 
 Yes. Use the included `[rent-list]` and `[rent-add-to-cart]` shortcodes to place rental content on pages.
 
+= Which features need the Pro version? =
+
+The free plugin covers single-day and multi-day rentals, multi-item rentals, pricing types, locations, inventory, extra services and the customer dashboard. Pro adds delivery and collection charges, registration forms, request booking (quote and approval), a booking calendar, Google Calendar sync, PDF and POS receipts, a security deposit ledger, reports and bookings export. See the full list in the description above.
+
+= Can I take a security deposit? =
+
+Yes. Each rental item has Security Deposit settings. A fixed deposit can be multiplied by the booked quantity with "Multiply fixed deposit by booked quantity". With SecureHold WP, a fixed deposit can be held as a separate Stripe authorization instead of being charged.
+
+= Can I use it for appointments, rooms and resorts, not only vehicles? =
+
+Yes. The plugin supports single-day, multi-day, appointment, resort, equipment, dress and multi-item rentals.
+
+= Can customers add extra services to a booking? =
+
+Yes. Extra services and add-ons are included in the free version.
+
+= How do I translate the booking form? =
+
+The plugin supports translation, and the time slot labels are included in the translation template since version 2.8.6. Use a translation plugin or add your own language files.
+
+= Can I set different prices for seasons or long rentals? =
+
+Yes, with the add-ons Seasonal Pricing, Discount Over X Days and Multi Day Price Saver. They are listed under "Addons for this plugin".
+
+= Where can I get help? =
+
+Use the [support form](https://mage-people.com/submit-ticket/) or the [documentation](https://docs.mage-people.com/docs/wprently/).
+
 == Screenshots ==
 
 1. Rental booking form with duration, date, and pricing controls.
