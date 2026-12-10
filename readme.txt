@@ -3,8 +3,8 @@ Contributors: magepeopleteam, aamahin, raselsha, rabiul042
 Plugin link: https://mage-people.com/
 Tags: woocommerce rental, rental booking, booking calendar, car rental, bike rental
 Requires at least: 5.3
-Stable tag: 2.8.9
-Tested up to: 7.0
+Stable tag: 2.8.10
+Tested up to: 7.2
 Requires PHP: 7.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -223,6 +223,9 @@ Appneck SDK *does not gather any data by default.* The SDK only starts gathering
 Learn more about how [Appsero collects and uses data](https://appneck.com/privacy-policy/).
 
 == Changelog ==
+= 2.8.10 =
+* Improvement: Rbfw: Fix single hero colors, gallery padding/popup, feature icons, and share controls.
+
 = 2.8.9 =
 * New: Support Multi-Day Price Saver on Multiple Items rentals.
 * New: Add Global Extra Services Cleanup tool and fix empty meta deletion.
