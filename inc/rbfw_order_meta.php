@@ -1518,6 +1518,8 @@ function rbfw_order_meta_box_callback() {
     $rbfw_order_tax       = ! empty( $order_tax_raw ) ? wc_price( $order_tax_raw ) : '';
 
     wp_nonce_field( 'rbfw_nonce_action', 'nonce' );
+    // Saving this screen is verified against its own nonce (see save_rbfw_order_meta_box()).
+    wp_nonce_field( 'rbfw_order_meta_save_' . $post_id, 'rbfw_order_meta_nonce' );
 
     ?>
     <div class="rbfw_order_meta_box_wrap">
@@ -2048,67 +2050,76 @@ function rbfw_order_meta_box_sidebar_callback() {
 add_action( 'save_post', 'save_rbfw_order_meta_box' );
 function save_rbfw_order_meta_box( $post_id ) {
 
-    if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'rbfw_nonce_action' ) ) {
+    // Only a real booking record, judged by the saved post itself (never the request).
+    if ( 'rbfw_order' !== get_post_type( $post_id ) ) {
+        return;
+    }
+    // The Order Details box prints its own nonce, bound to this booking. The generic
+    // rbfw_nonce_action nonce is also printed on public pages, so it proves nothing here.
+    if ( ! isset( $_POST['rbfw_order_meta_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['rbfw_order_meta_nonce'] ) ), 'rbfw_order_meta_save_' . $post_id ) ) {
         return;
     }
     if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
         return;
     }
-    if ( ! current_user_can( 'edit_post', $post_id ) ) {
+    // Same permission as every other booking action (status AJAX, calendar, reports).
+    if ( ! current_user_can( 'edit_post', $post_id ) || ! current_user_can( rbfw_bookings_capability() ) ) {
         return;
     }
-    if ( isset( $_POST['post_type'] ) && 'rbfw_order' == sanitize_text_field( wp_unslash( $_POST['post_type'] ) ) ) {
-        if ( isset( $_POST['rbfw_pickup_note'] ) ) {
-            update_post_meta( $post_id, 'rbfw_pickup_note', sanitize_text_field( wp_unslash( $_POST['rbfw_pickup_note'] ) ) );
-            update_post_meta( $post_id, 'rbfw_pickup_date', gmdate( 'Y-m-d H:i' ) );
+    // Only the statuses the Status select offers; anything else changes nothing.
+    if ( isset( $_POST['rbfw_order_status'] ) && ! in_array( sanitize_text_field( wp_unslash( $_POST['rbfw_order_status'] ) ), rbfw_booking_status_options(), true ) ) {
+        return;
+    }
+    if ( isset( $_POST['rbfw_pickup_note'] ) ) {
+        update_post_meta( $post_id, 'rbfw_pickup_note', sanitize_text_field( wp_unslash( $_POST['rbfw_pickup_note'] ) ) );
+        update_post_meta( $post_id, 'rbfw_pickup_date', gmdate( 'Y-m-d H:i' ) );
+    }
+    if ( isset( $_POST['rbfw_return_note'] ) ) {
+        update_post_meta( $post_id, 'rbfw_return_note', sanitize_text_field( wp_unslash( $_POST['rbfw_return_note'] ) ) );
+        update_post_meta( $post_id, 'rbfw_return_date', gmdate( 'Y-m-d H:i' ) );
+    }
+    if ( isset( $_POST['rbfw_return_security_deposit_amount'] ) ) {
+        update_post_meta( $post_id, 'rbfw_return_security_deposit_amount', sanitize_text_field( wp_unslash( $_POST['rbfw_return_security_deposit_amount'] ) ) );
+    }
+    if ( isset( $_POST['rbfw_order_status'] ) ) {
+        update_post_meta( $post_id, 'rbfw_order_status', sanitize_text_field( wp_unslash( $_POST['rbfw_order_status'] ) ) );
+        $current_user          = wp_get_current_user();
+        $username              = $current_user->user_login;
+        $modified_date         = current_datetime()->format( 'F j, Y h:i a' );
+        $status                = 'Status changed to ' . wp_kses( '<strong>' . sanitize_text_field( wp_unslash( $_POST['rbfw_order_status'] ) ) . '</strong>', rbfw_allowed_html() ) . ' by ' . $username . ' on ' . $modified_date;
+        $current_status_update = get_post_meta( $post_id, 'rbfw_order_status_revision', true );
+        $current_status        = get_post_meta( $post_id, 'rbfw_order_status', true );
+        $current_status_wc     = $current_status;
+        if ( $current_status == 'picked' ) {
+            $current_status_wc = 'processing';
         }
-        if ( isset( $_POST['rbfw_return_note'] ) ) {
-            update_post_meta( $post_id, 'rbfw_return_note', sanitize_text_field( wp_unslash( $_POST['rbfw_return_note'] ) ) );
-            update_post_meta( $post_id, 'rbfw_return_date', gmdate( 'Y-m-d H:i' ) );
+        if ( $current_status == 'returned' ) {
+            $current_status_wc = 'completed';
         }
-        if ( isset( $_POST['rbfw_return_security_deposit_amount'] ) ) {
-            update_post_meta( $post_id, 'rbfw_return_security_deposit_amount', sanitize_text_field( wp_unslash( $_POST['rbfw_return_security_deposit_amount'] ) ) );
-        }
-        if ( isset( $_POST['rbfw_order_status'] ) ) {
-            update_post_meta( $post_id, 'rbfw_order_status', sanitize_text_field( wp_unslash( $_POST['rbfw_order_status'] ) ) );
-            $current_user          = wp_get_current_user();
-            $username              = $current_user->user_login;
-            $modified_date         = current_datetime()->format( 'F j, Y h:i a' );
-            $status                = 'Status changed to ' . wp_kses( '<strong>' . sanitize_text_field( wp_unslash( $_POST['rbfw_order_status'] ) ) . '</strong>', rbfw_allowed_html() ) . ' by ' . $username . ' on ' . $modified_date;
-            $current_status_update = get_post_meta( $post_id, 'rbfw_order_status_revision', true );
-            $current_status        = get_post_meta( $post_id, 'rbfw_order_status', true );
-            $current_status_wc     = $current_status;
-            if ( $current_status == 'picked' ) {
-                $current_status_wc = 'processing';
-            }
-            if ( $current_status == 'returned' ) {
-                $current_status_wc = 'completed';
-            }
 
 
-            $rbfw_link_order_id = get_post_meta( $post_id, 'rbfw_link_order_id', true );
-            // Sync the linked WooCommerce order status only when WooCommerce is active.
-            // Standalone bookings have no WC order to update.
-            if ( rbfw_has_woocommerce() && class_exists( 'WC_Order' ) && $rbfw_link_order_id ) {
-                $orderDetail = new WC_Order( $rbfw_link_order_id );
-                if ( $orderDetail ) {
-                    $orderDetail->update_status( "wc-" . $current_status_wc, $current_status_wc, true );
-                }
+        $rbfw_link_order_id = get_post_meta( $post_id, 'rbfw_link_order_id', true );
+        // Sync the linked WooCommerce order status only when WooCommerce is active.
+        // Standalone bookings have no WC order to update.
+        if ( rbfw_has_woocommerce() && class_exists( 'WC_Order' ) && $rbfw_link_order_id ) {
+            $orderDetail = wc_get_order( absint( $rbfw_link_order_id ) );
+            if ( $orderDetail instanceof WC_Order ) {
+                $orderDetail->update_status( "wc-" . $current_status_wc, $current_status_wc, true );
             }
-            update_post_meta( $post_id, 'rbfw_order_status', sanitize_text_field( wp_unslash( $_POST['rbfw_order_status'] ) ) );
-
-
-            if ( empty( $current_status_update ) ) {
-                $all_status_update   = array();
-                $all_status_update[] = $status;
-            } else {
-                $all_status_update   = $current_status_update;
-                $all_status_update[] = $status;
-            }
-            update_post_meta( $post_id, 'rbfw_order_status_revision', $all_status_update );
-            rbfw_update_reports_status( $rbfw_link_order_id, $current_status );
-            rbfw_update_inventory( $rbfw_link_order_id, $current_status );
         }
+        update_post_meta( $post_id, 'rbfw_order_status', sanitize_text_field( wp_unslash( $_POST['rbfw_order_status'] ) ) );
+
+
+        if ( empty( $current_status_update ) ) {
+            $all_status_update   = array();
+            $all_status_update[] = $status;
+        } else {
+            $all_status_update   = $current_status_update;
+            $all_status_update[] = $status;
+        }
+        update_post_meta( $post_id, 'rbfw_order_status_revision', $all_status_update );
+        rbfw_update_reports_status( $rbfw_link_order_id, $current_status );
+        rbfw_update_inventory( $rbfw_link_order_id, $current_status );
     }
 }
 function rbfw_update_reports_status( $id, $status ) {

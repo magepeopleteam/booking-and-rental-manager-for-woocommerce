@@ -40,11 +40,13 @@ if (!class_exists('RBFW_Hidden_Product')) {
          * Resolve an item's backing product id, or 0 when one must be (re)built.
          *
          * Validity is judged on reality, not on history: the post must still exist, be a
-         * product, not be trashed, and not belong to a DIFFERENT rental item. That last
-         * condition matters because duplicating an item used to copy `link_wc_product`
-         * verbatim, leaving many items pointing at one product — so deleting that single
-         * product broke every one of them at once, and until then a booking made on the
-         * copy was recorded against the original item.
+         * product, not be trashed, and point back at THIS rental item (`link_rbfw_id`).
+         * Duplicating an item used to copy `link_wc_product` verbatim, leaving many items
+         * pointing at one product. And `link_wc_product` is plain item meta, so the link
+         * alone never proves ownership: a product without a back-link to this item (for
+         * example an ordinary shop product) is never adopted, published, renamed or
+         * reconfigured through it. Every product this plugin creates gets its back-link
+         * at creation.
          *
          * @param int $item_id rbfw_item id.
          * @return int Product id, or 0 when the link is missing/dangling/shared.
@@ -58,8 +60,8 @@ if (!class_exists('RBFW_Hidden_Product')) {
                 return 0;
             }
             $owner = (int) get_post_meta( $pid, 'link_rbfw_id', true );
-            if ( $owner && $owner !== (int) $item_id ) {
-                return 0; // shared with another item (duplicate fallout)
+            if ( $owner !== (int) $item_id ) {
+                return 0; // another item's product, or not a backing product at all
             }
 
             return $pid;
@@ -81,11 +83,6 @@ if (!class_exists('RBFW_Hidden_Product')) {
 
             $pid = self::valid_hidden_product_id( $item_id );
             if ( $pid ) {
-                // Adopt products created before the back-reference meta existed, so the
-                // ownership test above keeps recognising them on later runs.
-                if ( ! get_post_meta( $pid, 'link_rbfw_id', true ) ) {
-                    update_post_meta( $pid, 'link_rbfw_id', $item_id );
-                }
                 if ( 'publish' !== get_post_status( $pid ) ) {
                     wp_publish_post( $pid );
                 }

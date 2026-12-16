@@ -2469,8 +2469,7 @@
 
                     $rbfw_bike_car_sd_data              = isset( $input_data_sabitized['rbfw_bike_car_sd_data'] ) ? $input_data_sabitized['rbfw_bike_car_sd_data'] : [];
 
-                    $pricing_types                    = isset( $input_data_sabitized['pricing_types'] ) ? $input_data_sabitized['pricing_types'] : [];
-                    $pricing_types['_initialized']    = '1';
+                    $pricing_types                    = rbfw_normalize_pricing_types( isset( $input_data_sabitized['pricing_types'] ) ? $input_data_sabitized['pricing_types'] : [] );
                     $multiple_items_info              = isset( $input_data_sabitized['multiple_items_info'] ) ? $input_data_sabitized['multiple_items_info'] : [];
                     if ( is_array( $multiple_items_info ) ) {
                         $multiple_items_info = array_values( array_filter( $multiple_items_info, function ( $item ) {

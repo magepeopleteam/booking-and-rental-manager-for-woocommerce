@@ -130,7 +130,8 @@
 				if ( ! ( isset( $_POST['nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'rbfw_ajax_action' ) ) ) {
 					return;
 				}
-				if ( ! empty( $_POST['post_type'] ) && sanitize_text_field( wp_unslash( $_POST['post_type'] ) ) != 'rbfw_item' ) {
+				// The saved post's own type, not the request's.
+				if ( 'rbfw_item' !== get_post_type( $post_id ) || ! current_user_can( 'edit_post', $post_id ) ) {
 					return;
 				}
 				flush_rewrite_rules();
