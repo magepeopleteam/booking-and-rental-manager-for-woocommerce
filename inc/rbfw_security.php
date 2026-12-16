@@ -395,6 +395,41 @@
 		);
 	}
 
+	if ( ! function_exists( 'rbfw_deny_plugin_meta_caps' ) ) {
+		/**
+		 * Keep this plugin's meta out of core's Custom Fields writes.
+		 *
+		 * Core lets a post's author add/edit any non-protected meta on that post
+		 * (post.php meta[] / metakeyinput, the add-meta AJAX, XML-RPC custom fields).
+		 * Several of our keys link a post to OTHER records: link_wc_product (item ->
+		 * product), link_rbfw_id (product -> item), rbfw_link_order_id (booking ->
+		 * WooCommerce order). The plugin writes all of them itself with
+		 * update_post_meta(), which does not check these capabilities.
+		 *
+		 * A capability filter rather than is_protected_meta: translation plugins copy
+		 * only non-protected meta to new translations.
+		 *
+		 * @param string[] $caps    Primitive caps required.
+		 * @param string   $cap     Meta capability being checked.
+		 * @param int      $user_id User id.
+		 * @param array    $args    [ post id, meta key ].
+		 * @return string[]
+		 */
+		function rbfw_deny_plugin_meta_caps( $caps, $cap, $user_id, $args ) {
+			if ( ! in_array( $cap, array( 'add_post_meta', 'edit_post_meta', 'delete_post_meta' ), true ) ) {
+				return $caps;
+			}
+			$meta_key = isset( $args[1] ) ? $args[1] : '';
+			if ( 'link_rbfw_id' === $meta_key || rbfw_is_guarded_meta_key( $meta_key ) ) {
+				$caps[] = 'do_not_allow';
+			}
+
+			return $caps;
+		}
+
+		add_filter( 'map_meta_cap', 'rbfw_deny_plugin_meta_caps', 10, 4 );
+	}
+
 	if ( ! function_exists( 'rbfw_heal_injected_meta' ) ) {
 		/**
 		 * One-off cleanup of object payloads already stored in post meta.

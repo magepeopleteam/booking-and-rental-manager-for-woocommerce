@@ -139,6 +139,93 @@
 		}
 	}
 
+	if ( ! function_exists( 'rbfw_mi_pricing_type_keys' ) ) {
+		/**
+		 * The duration types a Multiple Items rental can be priced by.
+		 *
+		 * @return string[]
+		 */
+		function rbfw_mi_pricing_type_keys() {
+			return array( 'hourly', 'daily', 'weekly', 'monthly' );
+		}
+	}
+
+	if ( ! function_exists( 'rbfw_mi_enabled_pricing_types' ) ) {
+		/**
+		 * Duration types the shop switched on for a Multiple Items rental.
+		 *
+		 * Same rule as the booking form: a type is offered only when its key is stored
+		 * as 'on'. A missing key, '' or 'off' all mean "switched off".
+		 *
+		 * @param int $item_id rbfw_item id.
+		 * @return string[] Enabled types, in hourly/daily/weekly/monthly order.
+		 */
+		function rbfw_mi_enabled_pricing_types( $item_id ) {
+			$stored  = get_post_meta( $item_id, 'pricing_types', true );
+			$stored  = is_array( $stored ) ? $stored : array();
+			$enabled = array();
+			foreach ( rbfw_mi_pricing_type_keys() as $type ) {
+				if ( isset( $stored[ $type ] ) && 'on' === $stored[ $type ] ) {
+					$enabled[] = $type;
+				}
+			}
+
+			return $enabled;
+		}
+	}
+
+	if ( ! function_exists( 'rbfw_normalize_pricing_types' ) ) {
+		/**
+		 * Turn the posted "Enable Price Types" checkboxes into the stored map.
+		 *
+		 * Every type is written explicitly as 'on' or 'off', so a missing key never has
+		 * to be interpreted, and `_initialized` marks the map as saved by an editor.
+		 *
+		 * @param mixed $posted Posted pricing_types value.
+		 * @return array<string,string>
+		 */
+		function rbfw_normalize_pricing_types( $posted ) {
+			$posted     = is_array( $posted ) ? $posted : array();
+			$normalized = array();
+			foreach ( rbfw_mi_pricing_type_keys() as $type ) {
+				$normalized[ $type ] = ( isset( $posted[ $type ] ) && 'on' === $posted[ $type ] ) ? 'on' : 'off';
+			}
+			$normalized['_initialized'] = '1';
+
+			return $normalized;
+		}
+	}
+
+	if ( ! function_exists( 'rbfw_item_own_product_id' ) ) {
+		/**
+		 * The WooCommerce product that backs this rental item, if the item owns it.
+		 *
+		 * `link_wc_product` alone is not proof: it is plain post meta on the item. The
+		 * product must also point back at this item (`link_rbfw_id`).
+		 *
+		 * @param int $item_id rbfw_item id.
+		 * @return int Product id, or 0.
+		 */
+		function rbfw_item_own_product_id( $item_id ) {
+			if ( class_exists( 'RBFW_Hidden_Product' ) ) {
+				return RBFW_Hidden_Product::valid_hidden_product_id( $item_id );
+			}
+
+			return 0;
+		}
+	}
+
+	if ( ! function_exists( 'rbfw_booking_status_options' ) ) {
+		/**
+		 * Statuses the booking edit screen may set (Order Details > Status).
+		 *
+		 * @return string[]
+		 */
+		function rbfw_booking_status_options() {
+			return array( 'pending', 'processing', 'on-hold', 'completed', 'cancelled', 'refunded', 'picked', 'returned' );
+		}
+	}
+
 	/**
 	 * Trusted per-service prices for the multi-day "category services" feature.
 	 *

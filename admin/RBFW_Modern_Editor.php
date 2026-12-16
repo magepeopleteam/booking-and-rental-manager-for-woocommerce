@@ -644,6 +644,11 @@ if ( ! class_exists( 'RBFW_Modern_Editor' ) ) {
 			if ( $status === 'auto-draft' ) {
 				$status = 'draft';
 			}
+			// Same rule as core's editor: a user who may not publish (e.g. a Contributor)
+			// submits the item for review instead.
+			if ( in_array( $status, [ 'publish', 'private' ], true ) && get_post_status( $post_id ) !== $status && ! current_user_can( 'publish_post', $post_id ) ) {
+				$status = 'pending';
+			}
 			// Never let an item go live with incomplete pricing — keep it as a draft
 			// and let the rest of the save proceed normally so nothing else is lost.
 			if ( $status === 'publish' && ! empty( $pricing_errors ) ) {
@@ -797,8 +802,14 @@ if ( ! class_exists( 'RBFW_Modern_Editor' ) ) {
 				'rbfw_bike_car_sd_data',
 				'rbfw_resort_room_data',
 				'multiple_items_info',
-				'pricing_types',
 			];
+			/* Enable Price Types: store every type as 'on' or 'off'. Unticked boxes used to
+			   be left out, and with every box unticked nothing was posted at all, so the
+			   old map stayed in place. */
+			if ( isset( $_POST['pricing_types'] ) || 'multiple_items' === $item_type ) {
+				$_posted_types = isset( $_POST['pricing_types'] ) ? RBFW_Function::data_sanitize( wp_unslash( $_POST['pricing_types'] ) ) : [];
+				update_post_meta( $post_id, 'pricing_types', rbfw_normalize_pricing_types( $_posted_types ) );
+			}
 			foreach ( $array_meta as $key ) {
 				if ( isset( $_POST[ $key ] ) ) {
 					$_meta_value = RBFW_Function::data_sanitize( wp_unslash( $_POST[ $key ] ) );
@@ -949,7 +960,7 @@ if ( ! class_exists( 'RBFW_Modern_Editor' ) ) {
 
 				$shipping = ( isset( $_POST['shipping_enable'] ) && $_POST['shipping_enable'] === 'yes' ) ? 'yes' : 'no';
 				update_post_meta( $post_id, 'shipping_enable', $shipping );
-				$product_id = get_post_meta( $post_id, 'link_wc_product', true ) ?: $post_id;
+				$product_id = rbfw_item_own_product_id( $post_id ) ?: $post_id;
 				update_post_meta( $product_id, '_virtual', $shipping === 'yes' ? 'no' : 'yes' );
 
 				$ship_class = isset( $_POST['rent_shipping_class'] ) ? absint( $_POST['rent_shipping_class'] ) : 0;
@@ -992,8 +1003,8 @@ if ( ! class_exists( 'RBFW_Modern_Editor' ) ) {
 			/* WooCommerce taxes the hidden linked product, and this save's save_post sync ran
 			   (inside wp_update_post above) before the tax meta was written — mirror the
 			   resolved value now so the product never lags one save behind the item. */
-			$tax_product_id = (int) get_post_meta( $post_id, 'link_wc_product', true );
-			if ( $tax_product_id && 'product' === get_post_type( $tax_product_id ) ) {
+			$tax_product_id = rbfw_item_own_product_id( $post_id );
+			if ( $tax_product_id ) {
 				$tax = rbfw_resolve_item_tax( $post_id );
 				update_post_meta( $tax_product_id, '_tax_status', $tax['status'] );
 				update_post_meta( $tax_product_id, '_tax_class', $tax['class'] );
