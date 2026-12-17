@@ -1617,11 +1617,12 @@ if (!class_exists('RBFW_Woocommerce')) {
                             if ( $chosen_qty <= 0 ) {
                                 continue;
                             }
-                            /* Priced against the rent types actually booked ($rbfw_type_info
-                               is rent_type => qty), so a value charging per full day bills
-                               per full day. Values with no per-duration price fall back to
-                               the single flat surcharge, unchanged. */
-                            $unit_price                = rbfw_calc_variation_surcharge( $rbfw_id, $level_two_name, $rbfw_type_info );
+                            /* Priced against the rent types actually booked (normalised to
+                               per-unit duration weights so multi-unit bookings are never
+                               multiplied by item quantity twice). Values with no per-duration
+                               price fall back to the single flat surcharge, unchanged. */
+                            $rbfw_sd_var_units         = function_exists( 'rbfw_sd_variation_duration_units' ) ? rbfw_sd_variation_duration_units( $rbfw_type_info ) : $rbfw_type_info;
+                            $unit_price                = rbfw_calc_variation_surcharge( $rbfw_id, $level_two_name, $rbfw_sd_var_units );
                             $variation_info[ $i ]      = array(
                                 'field_id'    => $field_id,
                                 'field_label' => $field_label,
@@ -2510,12 +2511,15 @@ if (!class_exists('RBFW_Woocommerce')) {
                     $rent_types = array();
                 endif;
                 $rbfw_service_info       = $values['rbfw_service_info'] ? $values['rbfw_service_info'] : [];
-                $rbfw_extra_service_data = get_post_meta( $rbfw_id, 'rbfw_extra_service_data', true ) ? get_post_meta( $rbfw_id, 'rbfw_extra_service_data', true ) : array();
-                if ( ! empty( $rbfw_extra_service_data ) ):
-                    $extra_services = array_column( $rbfw_extra_service_data, 'service_price', 'service_name' );
-                else:
-                    $extra_services = array();
-                endif;
+                $extra_services          = function_exists( 'rbfw_get_sd_extra_service_prices_map' )
+                    ? rbfw_get_sd_extra_service_prices_map( $rbfw_id, $rbfw_type_info )
+                    : array();
+                if ( empty( $extra_services ) ) {
+                    $rbfw_extra_service_data = get_post_meta( $rbfw_id, 'rbfw_extra_service_data', true ) ? get_post_meta( $rbfw_id, 'rbfw_extra_service_data', true ) : array();
+                    if ( ! empty( $rbfw_extra_service_data ) ) {
+                        $extra_services = array_column( $rbfw_extra_service_data, 'service_price', 'service_name' );
+                    }
+                }
                 $rbfw_bikecarsd_duration_price = $values['rbfw_bikecarsd_duration_price'] ? $values['rbfw_bikecarsd_duration_price'] : '';
                 $rbfw_bikecarsd_service_price  = $values['rbfw_bikecarsd_service_price'] ? $values['rbfw_bikecarsd_service_price'] : '';
                 if ( rbfw_booking_has_time( $rbfw_start_time ) ) {

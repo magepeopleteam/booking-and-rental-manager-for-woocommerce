@@ -2760,6 +2760,52 @@
 #rbfw_add_meta_box .rbfw_es_price_config_wrapper table.rbfw_pricing_table thead th:nth-child(4) {
     width: 90px;
 }
+#rbfw_add_meta_box .rbfw_es_price_config_wrapper table.rbfw_pricing_table:has(.rbfw-es-pricing-cell) thead th:nth-child(4) {
+    width: 230px;
+}
+#rbfw_add_meta_box .rbfw-es-pricing-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+#rbfw_add_meta_box .rbfw-es-pricing-cell .rbfw-es-price-type {
+    width: 100%;
+    max-width: 100%;
+}
+#rbfw_add_meta_box .rbfw-es-flat-price-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+#rbfw_add_meta_box .rbfw-es-per-hour-suffix {
+    color: #50575e;
+    font-size: 12px;
+    white-space: nowrap;
+}
+#rbfw_add_meta_box .rbfw-es-option-prices-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+#rbfw_add_meta_box .rbfw-es-option-price-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin: 0;
+    font-weight: 400;
+}
+#rbfw_add_meta_box .rbfw-es-option-price-row span {
+    color: #50575e;
+    font-size: 12px;
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+#rbfw_add_meta_box .rbfw-es-option-price-row input[type="number"] {
+    width: 80px;
+}
 #rbfw_add_meta_box .rbfw_es_price_config_wrapper table.rbfw_pricing_table thead th:nth-child(5) {
     width: 100px;
 }

@@ -1645,10 +1645,11 @@ jQuery(function ($) {
 
         if (isSdTimely) {
             // Timely single-day: #rbfw_service_price holds the duration cost ONLY
-            // (totalQty × rate). The per-value surcharge is summed and rendered as
+            // (billedQty × rate). The per-value surcharge is summed and rendered as
             // its own line by rbfw_price_calculation_sd().
             var rate = parseFloat($form.find('.rbfw_sd_price_input').val()) || 0;
-            $form.find('#rbfw_service_price').val((totalQty * rate).toFixed(2));
+            var billedQty = cap !== null ? cap : totalQty;
+            $form.find('#rbfw_service_price').val((billedQty * rate).toFixed(2));
             if (typeof rbfw_price_calculation_sd === 'function') rbfw_price_calculation_sd();
         } else if ($form.find('.rbfw_bike_car_md_item_wrapper').length) {
             // Multi-day: schedule the AJAX price recalculation so the variation

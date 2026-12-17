@@ -194,8 +194,30 @@
         jQuery('#add-row').on('click', function() {
             var row = jQuery('.empty-row.screen-reader-text').clone(true);
             row.removeClass('empty-row screen-reader-text');
+            var rowKey = 'new_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+            row.find('input[name="service_row_key[]"]').val(rowKey);
+            row.find('input[name^="service_prices[__ROW_KEY__]"]').each(function() {
+                var oldName = jQuery(this).attr('name');
+                if (oldName) {
+                    jQuery(this).attr('name', oldName.replace('service_prices[__ROW_KEY__]', 'service_prices[' + rowKey + ']'));
+                }
+            });
             row.insertBefore('#repeatable-fieldset-one tbody>tr:last');
             return false;
+        });
+
+        jQuery(document).on('change', '.rbfw-es-price-type', function() {
+            var $cell = jQuery(this).closest('.rbfw-es-pricing-cell');
+            var mode = jQuery(this).val();
+            var hasOptions = $cell.find('.rbfw-es-option-price-row').length > 0;
+            $cell.find('.rbfw-es-per-hour-suffix').toggle(mode === 'per_hour');
+            if (mode === 'per_option' && hasOptions) {
+                $cell.find('.rbfw-es-flat-price-wrap').hide();
+                $cell.find('.rbfw-es-option-prices-wrap').show();
+            } else {
+                $cell.find('.rbfw-es-flat-price-wrap').show();
+                $cell.find('.rbfw-es-option-prices-wrap').hide();
+            }
         });
 
         jQuery(document).on('click', '.remove-row',function(e){

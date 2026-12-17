@@ -217,7 +217,7 @@
 
                     <div class="rbfw_service_type rbfw_service_type_timely">
                         <?php foreach ($rbfw_bike_car_sd_data as $value) { ?>
-                            <div title="<?php echo esc_attr($value['short_desc'] ?? ''); ?>" data-text="<?php echo esc_attr($value['rent_type']); ?>" data-available_quantity="<?php echo esc_attr( max( 0, (int) $rbfw_item_stock_quantity_timely ) ); ?>" data-duration="<?php echo esc_attr($value['duration']); ?>" data-price="<?php echo esc_attr($value['price']); ?>" data-d_type="<?php echo esc_attr($value['d_type']); ?>" data-start_time="<?php echo esc_attr($value['start_time'] ?? ''); ?>" data-end_time="<?php echo esc_attr($value['end_time'] ?? ''); ?>" class="radio-button single-type-timely ">
+                            <div title="<?php echo esc_attr($value['short_desc'] ?? ''); ?>" data-text="<?php echo esc_attr($value['rent_type']); ?>" data-available_quantity="<?php echo esc_attr( max( 0, (int) $rbfw_item_stock_quantity_timely ) ); ?>" data-duration="<?php echo esc_attr($value['duration']); ?>" data-hours="<?php echo esc_attr( function_exists( 'rbfw_sd_option_hours' ) ? rbfw_sd_option_hours( $rbfw_id, $value ) : 0 ); ?>" data-price="<?php echo esc_attr($value['price']); ?>" data-d_type="<?php echo esc_attr($value['d_type']); ?>" data-start_time="<?php echo esc_attr($value['start_time'] ?? ''); ?>" data-end_time="<?php echo esc_attr($value['end_time'] ?? ''); ?>" class="radio-button single-type-timely ">
                                 <label for="">
                                     <input type="radio" name="option" class="radio-input">
                                     <span class="rent-type"><?php echo esc_html($value['rent_type']); ?></span>
@@ -315,6 +315,13 @@
                                             $img .= '<div id="rbfw_service_img_' . $uniq_id . '" class="mage_modal"><img src="' . esc_url($img_url) . '"/></div>';
                                         }
                                         if($value['service_qty'] > 0){
+                                            $es_base_price    = isset( $value['service_price'] ) && '' !== $value['service_price'] ? (float) $value['service_price'] : 0.0;
+                                            $es_price_type    = function_exists( 'rbfw_normalize_sd_extra_service_price_type' ) ? rbfw_normalize_sd_extra_service_price_type( $value['service_price_type'] ?? 'fixed' ) : 'fixed';
+                                            $es_option_prices = ( isset( $value['service_prices'] ) && is_array( $value['service_prices'] ) ) ? $value['service_prices'] : array();
+                                            $es_init_price    = function_exists( 'rbfw_calc_sd_extra_service_unit_price' ) ? rbfw_calc_sd_extra_service_unit_price( $rbfw_id, $value, array() ) : $es_base_price;
+                                            if ( 'per_option' === $es_price_type && $es_init_price <= 0 && ! empty( $es_option_prices ) ) {
+                                                $es_init_price = (float) min( array_map( 'floatval', $es_option_prices ) );
+                                            }
                                             ?>
                                             <div class="rbfw-optional-add-ons">
                                                 <div>
@@ -335,15 +342,15 @@
                                                         <input type="hidden" name="rbfw_service_info[<?php echo esc_attr($c); ?>][service_name]" value="<?php echo esc_attr($value['service_name']); ?>"/>
                                                     </div>
                                                 </div>
-                                                <div>
-                                                    <?php echo wp_kses(wc_price($value['service_price']) , rbfw_allowed_html()); ?>
+                                                <div class="rbfw-es-row-price">
+                                                    <?php echo wp_kses(wc_price($es_init_price) , rbfw_allowed_html()); ?><?php if ( 'per_hour' === $es_price_type ) { echo ' <small>' . esc_html__( '/ hr', 'booking-and-rental-manager-for-woocommerce' ) . '</small>'; } ?>
                                                 </div>
                                                 <div>
                                                     <div class="rbfw_service_price_wrap">
-                                                        <input type="hidden" name="rbfw_service_info[<?php echo esc_attr($c); ?>][service_price]" value="<?php echo esc_attr($value['service_price']); ?>"/>
+                                                        <input type="hidden" name="rbfw_service_info[<?php echo esc_attr($c); ?>][service_price]" value="<?php echo esc_attr($es_init_price); ?>"/>
                                                         <div class="rbfw_qty_input">
                                                             <a class="rbfw_qty_minus rbfw_timely_es_qty_minus"><i class="fas fa-minus"></i></a>
-                                                            <input type="number" min="0" max="<?php echo esc_attr($value['service_qty']) ?>" value="0" name="rbfw_service_info[<?php echo esc_attr($c); ?>][service_qty]" class="rbfw_timely_es_qty" data-price="<?php echo esc_attr($value['service_price']); ?>" data-type="<?php echo esc_attr($value['service_name']); ?>" data-cat="service"/>
+                                                            <input type="number" min="0" max="<?php echo esc_attr($value['service_qty']) ?>" value="0" name="rbfw_service_info[<?php echo esc_attr($c); ?>][service_qty]" class="rbfw_timely_es_qty" data-price="<?php echo esc_attr($es_init_price); ?>" data-base-price="<?php echo esc_attr($es_base_price); ?>" data-price-type="<?php echo esc_attr($es_price_type); ?>" data-prices="<?php echo esc_attr( wp_json_encode( (object) $es_option_prices ) ); ?>" data-type="<?php echo esc_attr($value['service_name']); ?>" data-cat="service"/>
                                                             <a class="rbfw_qty_plus rbfw_timely_es_qty_plus"><i class="fas fa-plus"></i></a>
                                                         </div>
                                                     </div>

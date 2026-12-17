@@ -534,72 +534,43 @@ if (typeof rbfwStepMax !== 'function') {
 
 
 
+        function rbfw_handle_timely_es_change() {
+            rbfw_price_calculation_sd();
+        }
+
         jQuery('body').on('click','.rbfw_timely_es_qty_plus',function (e) {
             e.preventDefault();
-            var service_quantity = parseInt(jQuery(this).prev('input').val());
-            var max_value = rbfwStepMax(jQuery(this).prev('input'));
+            var $input = jQuery(this).prev('input');
+            var service_quantity = parseInt($input.val(), 10) || 0;
+            var max_value = rbfwStepMax($input);
             if(max_value > service_quantity){
-                let actual_quantity = service_quantity + 1
-                jQuery(this).prev('input').val(actual_quantity );
-                var total = 0;
-                jQuery(".rbfw_timely_es_qty").each(function() {
-                    var price = jQuery(this).data('price');
-                    var quantity = jQuery(this).val();
-                    total +=  price * quantity;
-                });
-                jQuery('#rbfw_es_service_price').val(total);
-                if(total){
-                    jQuery('.resource-costing.extra_service_cost').show();
-                }else{
-                    jQuery('.resource-costing.extra_service_cost').hide();
-                }
-
-                rbfw_price_calculation_sd();
+                $input.val(service_quantity + 1);
+                rbfw_handle_timely_es_change();
             }
         });
 
-
-
         jQuery('body').on('click','.rbfw_timely_es_qty_minus',function (e) {
             e.preventDefault();
-            var service_quantity = parseInt(jQuery(this).next('input').val());
-            var max_value = rbfwStepMax(jQuery(this).next('input'));
+            var $input = jQuery(this).next('input');
+            var service_quantity = parseInt($input.val(), 10) || 0;
+            var max_value = rbfwStepMax($input);
             if(max_value >= service_quantity && service_quantity > 0 ){
-                let actual_quantity = service_quantity - 1
-                jQuery(this).next('input').val(actual_quantity);
-                var total = 0;
-                jQuery(".rbfw_timely_es_qty").each(function() {
-                    var price = jQuery(this).data('price');
-                    var quantity = jQuery(this).val();
-                    total +=  price * quantity;
-                });
-                jQuery('#rbfw_es_service_price').val(total);
-                if(total){
-                    jQuery('.resource-costing.extra_service_cost').show();
-                }else{
-                    jQuery('.resource-costing.extra_service_cost').hide();
-                }
-                rbfw_price_calculation_sd();
-
+                $input.val(service_quantity - 1);
+                rbfw_handle_timely_es_change();
             }
         });
 
         jQuery('body').on('change','.rbfw_timely_es_qty',function (e) {
             e.preventDefault();
-            let service_quantity = parseInt(jQuery(this).val());
-            let max_value = rbfwStepMax(jQuery(this));
+            let $input = jQuery(this);
+            let service_quantity = parseInt($input.val(), 10) || 0;
+            let max_value = rbfwStepMax($input);
             if(service_quantity > max_value){
-                jQuery(this).val(max_value);
-                service_quantity = max_value;
+                $input.val(max_value);
+            } else if (service_quantity < 0) {
+                $input.val(0);
             }
-            var total = 0;
-            jQuery(".rbfw_timely_es_qty").each(function() {
-                var price = jQuery(this).data('price');
-                var quantity = jQuery(this).val();
-                total +=  price * quantity;
-            });
-            jQuery('#rbfw_es_service_price').val(total);
-            rbfw_price_calculation_sd();
+            rbfw_handle_timely_es_change();
         });
 
     });
@@ -703,22 +674,171 @@ function calculateTotal() {
 
 
 /**
- * Rent-type quantities currently chosen, keyed by rent type -- the same keys a
- * variation value's per-duration prices are saved under, so the two line up.
+ * Per-unit duration weights currently chosen, keyed by rent type -- the same
+ * keys a variation value's or extra service's per-duration prices are saved
+ * under, matching PHP's rbfw_sd_variation_duration_units().
  *
- * @return {Object} { "Full Day": 2, "Hourly": 3 }
+ * Works for both Single Day forms:
+ * - Date/slot table (.rbfw_bikecarsd_qty): normalises by total booked units so
+ *   per-unit surcharges are never multiplied by item quantity twice.
+ * - Timely inventory (.single-type-timely.selected / #rbfw_service_type_for_st):
+ *   returns { [selectedType]: 1 }.
+ *
+ * @return {Object} { "1h de Reserva": 1 }
  */
 function rbfw_get_selected_duration_units() {
     var units = {};
-    jQuery('.rbfw_bikecarsd_qty').each(function () {
-        var type = jQuery(this).attr('data-type');
-        var qty = parseInt(jQuery(this).val(), 10) || 0;
-        if (!type || qty <= 0) {
+    var $rateRows = jQuery('.rbfw_bikecarsd_qty');
+    if ($rateRows.length) {
+        var totalUnits = 0;
+        $rateRows.each(function () {
+            var type = jQuery(this).attr('data-type');
+            var qty = parseInt(jQuery(this).val(), 10) || 0;
+            if (!type || qty <= 0) {
+                return;
+            }
+            units[type] = (units[type] || 0) + qty;
+            totalUnits += qty;
+        });
+        if (totalUnits > 0) {
+            Object.keys(units).forEach(function (k) {
+                units[k] = units[k] / totalUnits;
+            });
+        }
+        return units;
+    }
+
+    var $selected = jQuery('.single-type-timely.selected').first();
+    var timelyType = $selected.length
+        ? ($selected.attr('data-text') || $selected.data('text') || '')
+        : (jQuery('#rbfw_service_type_for_st').val() || '');
+    if (timelyType) {
+        units[timelyType] = 1;
+    }
+    return units;
+}
+
+/**
+ * Duration in hours for each Single Day rental option currently in the DOM.
+ *
+ * @return {Object} { "1h de Reserva": 1, "Braga Day (8h)": 8 }
+ */
+function rbfw_get_sd_option_hours_map() {
+    var map = {};
+    jQuery('.single-type-timely, .rbfw_bikecarsd_qty').each(function () {
+        var $el = jQuery(this);
+        var type = $el.attr('data-text') || $el.attr('data-type') || '';
+        if (!type) {
             return;
         }
-        units[type] = (units[type] || 0) + qty;
+        var hours = parseFloat($el.attr('data-hours'));
+        if (!isNaN(hours) && hours > 0) {
+            map[type] = hours;
+        }
     });
-    return units;
+    return map;
+}
+
+/**
+ * Unit price for one Single Day extra service input against the currently
+ * selected rental duration, mirroring PHP's rbfw_calc_sd_extra_service_unit_price().
+ *
+ * @param {jQuery} $input   .rbfw_timely_es_qty or .rbfw_servicesd_qty input.
+ * @param {Object} units    Output of rbfw_get_selected_duration_units().
+ * @param {Object} hoursMap Output of rbfw_get_sd_option_hours_map().
+ * @return {number}
+ */
+function rbfw_calc_sd_extra_service_unit_price($input, units, hoursMap) {
+    var rawBase = $input.attr('data-base-price');
+    var basePrice = parseFloat(rawBase !== undefined ? rawBase : $input.attr('data-price')) || 0;
+    var priceType = $input.attr('data-price-type') || 'fixed';
+    var unitKeys = Object.keys(units || {});
+
+    if (priceType === 'fixed') {
+        return basePrice;
+    }
+
+    var optionPrices = {};
+    try {
+        optionPrices = JSON.parse($input.attr('data-prices') || '{}') || {};
+    } catch (e) {
+        optionPrices = {};
+    }
+
+    if (!unitKeys.length) {
+        if (priceType === 'per_option' && basePrice <= 0) {
+            var vals = Object.keys(optionPrices).map(function (k) { return parseFloat(optionPrices[k]); }).filter(function (n) { return !isNaN(n) && n >= 0; });
+            if (vals.length) {
+                return Math.min.apply(null, vals);
+            }
+        }
+        return basePrice;
+    }
+
+    var weighted = 0;
+    var totalWeight = 0;
+    for (var i = 0; i < unitKeys.length; i++) {
+        var rt = unitKeys[i];
+        var w = parseFloat(units[rt]) || 0;
+        if (w <= 0) {
+            continue;
+        }
+        var rtPrice = basePrice;
+        if (priceType === 'per_option') {
+            if (optionPrices.hasOwnProperty(rt) && optionPrices[rt] !== '' && !isNaN(parseFloat(optionPrices[rt]))) {
+                rtPrice = Math.max(0, parseFloat(optionPrices[rt]));
+            }
+        } else if (priceType === 'per_hour') {
+            var h = parseFloat(hoursMap[rt]) || 0;
+            rtPrice = h > 0 ? (basePrice * h) : basePrice;
+        }
+        weighted += rtPrice * w;
+        totalWeight += w;
+    }
+
+    return totalWeight > 0 ? Math.max(0, weighted / totalWeight) : basePrice;
+}
+
+/**
+ * Refresh Single Day extra-service row prices, hidden price inputs, and
+ * #rbfw_es_service_price for the currently selected rental duration.
+ */
+function rbfw_sync_sd_extra_services() {
+    var $inputs = jQuery('.rbfw_timely_es_qty, .rbfw_servicesd_qty');
+    if (!$inputs.length) {
+        return;
+    }
+
+    var units = rbfw_get_selected_duration_units();
+    var hoursMap = rbfw_get_sd_option_hours_map();
+    var hasDuration = Object.keys(units).length > 0;
+    var total = 0;
+
+    $inputs.each(function () {
+        var $input = jQuery(this);
+        var priceType = $input.attr('data-price-type') || 'fixed';
+        var unitPrice = rbfw_calc_sd_extra_service_unit_price($input, units, hoursMap);
+        var qty = parseInt($input.val(), 10) || 0;
+
+        $input.attr('data-price', unitPrice).data('price', unitPrice);
+        var $wrap = $input.closest('.rbfw_service_price_wrap');
+        $wrap.find('input[name*="[service_price]"]').val(unitPrice);
+
+        var $row = $input.closest('.rbfw-optional-add-ons, tr');
+        var $priceCell = $row.find('.rbfw-es-row-price').first();
+        if ($priceCell.length) {
+            var formatted = wc_price_rbfw(unitPrice);
+            if (priceType === 'per_hour' && !hasDuration) {
+                $priceCell.text(formatted + ' / hr');
+            } else {
+                $priceCell.text(formatted);
+            }
+        }
+
+        total += unitPrice * qty;
+    });
+
+    jQuery('#rbfw_es_service_price').val(total.toFixed(2));
 }
 
 /**
@@ -755,6 +875,7 @@ function rbfw_variation_unit_price($input, units) {
 }
 
 function rbfw_price_calculation_sd(){
+    rbfw_sync_sd_extra_services();
     // Fixed by Shahnur - 2026-04-17 07:44 AM (Asia/Dhaka)
     let rbfw_service_price = parseFloat(jQuery('#rbfw_service_price').val()) || 0;
     var rbfw_es_service_price = parseFloat(jQuery('#rbfw_es_service_price').val()) || 0;

@@ -396,10 +396,11 @@
 							$item_quantity = '';
 							if ( $rent_type == 'bike_car_sd' || $rent_type == 'appointment' ) {
 								$BikeCarSdClass = new RBFW_BikeCarSd_Function();
-								$rent_info      = ! empty( $ticket_info['rbfw_type_info'] ) ? $ticket_info['rbfw_type_info'] : [];
+								$raw_type_info  = ! empty( $ticket_info['rbfw_type_info'] ) ? $ticket_info['rbfw_type_info'] : [];
+								$rent_info      = $raw_type_info;
 								$service_info   = ! empty( $ticket_info['rbfw_service_info'] ) ? $ticket_info['rbfw_service_info'] : [];
 								$rent_info      = $BikeCarSdClass->rbfw_get_bikecarsd_rent_info( $item_id, $rent_info );
-								$service_info   = $BikeCarSdClass->rbfw_get_bikecarsd_service_info( $item_id, $service_info );
+								$service_info   = $BikeCarSdClass->rbfw_get_bikecarsd_service_info( $item_id, $service_info, $raw_type_info );
 							} elseif ( $rent_type == 'bike_car_md' || $rent_type == 'dress' || $rent_type == 'equipment' || $rent_type == 'others' ) {
 								$BikeCarMdClass = new RBFW_BikeCarMd_Function();
 								$service_info   = ! empty( $ticket_info['rbfw_service_info'] ) ? $ticket_info['rbfw_service_info'] : [];
@@ -494,10 +495,11 @@
 					$item_quantity = '';
 					if ( $rent_type == 'bike_car_sd' || $rent_type == 'appointment' ) {
 						$BikeCarSdClass = new RBFW_BikeCarSd_Function();
-						$rent_info      = ! empty( $ticket_info['rbfw_type_info'] ) ? $ticket_info['rbfw_type_info'] : [];
+						$raw_type_info  = ! empty( $ticket_info['rbfw_type_info'] ) ? $ticket_info['rbfw_type_info'] : [];
+						$rent_info      = $raw_type_info;
 						$service_info   = ! empty( $ticket_info['rbfw_service_info'] ) ? $ticket_info['rbfw_service_info'] : [];
 						$rent_info      = $BikeCarSdClass->rbfw_get_bikecarsd_rent_info( $item_id, $rent_info );
-						$service_info   = $BikeCarSdClass->rbfw_get_bikecarsd_service_info( $item_id, $service_info );
+						$service_info   = $BikeCarSdClass->rbfw_get_bikecarsd_service_info( $item_id, $service_info, $raw_type_info );
 					} elseif ( $rent_type == 'bike_car_md' || $rent_type == 'dress' || $rent_type == 'equipment' || $rent_type == 'others' ) {
 						$BikeCarMdClass = new RBFW_BikeCarMd_Function();
 						$service_info   = ! empty( $ticket_info['rbfw_service_info'] ) ? $ticket_info['rbfw_service_info'] : [];
