@@ -3929,6 +3929,225 @@ function rbfw_calc_variation_surcharge( $post_id, $value, $units = array() ) {
 }
 
 /**
+ * Convert Single Day booked option quantities into per-unit duration weights.
+ *
+ * In Single Day bookings, $type_info maps rent_type => booked_item_qty. The
+ * cart builder multiplies rbfw_calc_variation_surcharge() by each variation's
+ * chosen_qty, so passing raw item quantities caused a quadratic (qty * qty)
+ * surcharge whenever more than one unit was rented. Normalising by total units
+ * gives the per-unit surcharge for one item (exact rate when one option is
+ * picked, weighted average when multiple options are mixed).
+ *
+ * @param array<string,int|float> $type_info rent_type => quantity.
+ * @return array<string,float>
+ */
+function rbfw_sd_variation_duration_units( $type_info ) {
+	if ( empty( $type_info ) || ! is_array( $type_info ) ) {
+		return array();
+	}
+
+	$total_units = 0.0;
+	$clean       = array();
+	foreach ( $type_info as $rent_type => $qty ) {
+		$q = (float) $qty;
+		if ( '' === (string) $rent_type || $q <= 0 ) {
+			continue;
+		}
+		$clean[ (string) $rent_type ] = $q;
+		$total_units                 += $q;
+	}
+
+	if ( $total_units <= 0 ) {
+		return array();
+	}
+
+	$weights = array();
+	foreach ( $clean as $rent_type => $q ) {
+		$weights[ $rent_type ] = $q / $total_units;
+	}
+
+	return $weights;
+}
+
+/**
+ * Duration in hours for a single Single Day rental option row.
+ *
+ * Mirrors the duration resolution in RBFW_Woocommerce / RBFW_BikeCarSd_Function:
+ * fixed start/end slots when enable_specific_duration is 'on', otherwise the
+ * row's duration + d_type (Hours, Days, Weeks, Months).
+ *
+ * @param int   $post_id    rbfw_item id.
+ * @param array $option_row Row from rbfw_bike_car_sd_data.
+ * @return float Hours (>= 0).
+ */
+function rbfw_sd_option_hours( $post_id, $option_row ) {
+	if ( ! is_array( $option_row ) ) {
+		return 0.0;
+	}
+
+	$specific = 'on' === get_post_meta( $post_id, 'enable_specific_duration', true );
+	if ( $specific ) {
+		$start = isset( $option_row['start_time'] ) ? trim( (string) $option_row['start_time'] ) : '';
+		$end   = isset( $option_row['end_time'] ) ? trim( (string) $option_row['end_time'] ) : '';
+		if ( '' === $start || '' === $end ) {
+			return 0.0;
+		}
+		$start_ts = strtotime( '1970-01-01 ' . $start );
+		$end_ts   = strtotime( '1970-01-01 ' . $end );
+		if ( false === $start_ts || false === $end_ts ) {
+			return 0.0;
+		}
+		if ( $end_ts < $start_ts ) {
+			$end_ts += DAY_IN_SECONDS;
+		}
+		$hours = ( $end_ts - $start_ts ) / HOUR_IN_SECONDS;
+		return $hours > 0 ? round( $hours, 4 ) : 0.0;
+	}
+
+	$duration = isset( $option_row['duration'] ) && is_numeric( $option_row['duration'] ) ? (float) $option_row['duration'] : 0.0;
+	if ( $duration <= 0 ) {
+		return 0.0;
+	}
+
+	$d_type = ! empty( $option_row['d_type'] ) ? (string) $option_row['d_type'] : 'Hours';
+	if ( 'Days' === $d_type ) {
+		return $duration * 24.0;
+	}
+	if ( 'Weeks' === $d_type ) {
+		return $duration * 24.0 * 7.0;
+	}
+	if ( 'Months' === $d_type ) {
+		return $duration * 24.0 * 30.0;
+	}
+
+	return $duration;
+}
+
+/**
+ * Supported pricing modes for Single Day extra services.
+ *
+ * @return array<string,string>
+ */
+function rbfw_sd_extra_service_price_types() {
+	return array(
+		'fixed'      => __( 'Fixed', 'booking-and-rental-manager-for-woocommerce' ),
+		'per_hour'   => __( 'Per Hour', 'booking-and-rental-manager-for-woocommerce' ),
+		'per_option' => __( 'Per Rental Option', 'booking-and-rental-manager-for-woocommerce' ),
+	);
+}
+
+/**
+ * Normalize a Single Day extra service pricing mode to an allowlisted key.
+ *
+ * @param mixed $type Raw pricing mode.
+ * @return string 'fixed' | 'per_hour' | 'per_option'
+ */
+function rbfw_normalize_sd_extra_service_price_type( $type ) {
+	$type = is_scalar( $type ) ? sanitize_key( (string) $type ) : 'fixed';
+	$all  = rbfw_sd_extra_service_price_types();
+	return isset( $all[ $type ] ) ? $type : 'fixed';
+}
+
+/**
+ * Authoritative unit price for one Single Day extra service row against booked options.
+ *
+ * - 'fixed' (default): flat service_price per unit, unchanged legacy behaviour.
+ * - 'per_hour': service_price multiplied by the chosen option's hours (falls back
+ *   to service_price when no option is chosen or hours cannot be determined).
+ * - 'per_option': option-specific rate from service_prices[rent_type] (falls back
+ *   to service_price when no option is chosen or that option has no custom rate).
+ *
+ * @param int                     $post_id     rbfw_item id.
+ * @param array                   $service_row Row from rbfw_extra_service_data.
+ * @param array<string,int|float> $type_info   rent_type => qty chosen.
+ * @return float Unit price (>= 0).
+ */
+function rbfw_calc_sd_extra_service_unit_price( $post_id, $service_row, $type_info = array() ) {
+	if ( ! is_array( $service_row ) ) {
+		return 0.0;
+	}
+
+	$base_price = ( isset( $service_row['service_price'] ) && '' !== $service_row['service_price'] && is_numeric( $service_row['service_price'] ) )
+		? max( 0.0, (float) $service_row['service_price'] )
+		: 0.0;
+
+	$price_type = rbfw_normalize_sd_extra_service_price_type( $service_row['service_price_type'] ?? 'fixed' );
+	if ( 'fixed' === $price_type || empty( $type_info ) || ! is_array( $type_info ) ) {
+		return $base_price;
+	}
+
+	$sd_data = get_post_meta( $post_id, 'rbfw_bike_car_sd_data', true );
+	if ( empty( $sd_data ) || ! is_array( $sd_data ) ) {
+		return $base_price;
+	}
+
+	$sd_by_type = array();
+	foreach ( $sd_data as $row ) {
+		if ( is_array( $row ) && isset( $row['rent_type'] ) && '' !== trim( (string) $row['rent_type'] ) ) {
+			$sd_by_type[ trim( (string) $row['rent_type'] ) ] = $row;
+		}
+	}
+
+	$option_prices = ( isset( $service_row['service_prices'] ) && is_array( $service_row['service_prices'] ) )
+		? $service_row['service_prices']
+		: array();
+
+	$weighted_sum = 0.0;
+	$total_units  = 0.0;
+
+	foreach ( $type_info as $rent_type => $qty ) {
+		$rt = trim( (string) $rent_type );
+		$q  = (float) $qty;
+		if ( '' === $rt || $q <= 0 || ! isset( $sd_by_type[ $rt ] ) ) {
+			continue;
+		}
+
+		if ( 'per_option' === $price_type ) {
+			$rt_price = ( isset( $option_prices[ $rt ] ) && '' !== $option_prices[ $rt ] && is_numeric( $option_prices[ $rt ] ) )
+				? max( 0.0, (float) $option_prices[ $rt ] )
+				: $base_price;
+		} else {
+			$hours    = rbfw_sd_option_hours( $post_id, $sd_by_type[ $rt ] );
+			$rt_price = ( $hours > 0 ) ? ( $base_price * $hours ) : $base_price;
+		}
+
+		$weighted_sum += $rt_price * $q;
+		$total_units  += $q;
+	}
+
+	if ( $total_units <= 0 ) {
+		return $base_price;
+	}
+
+	return max( 0.0, $weighted_sum / $total_units );
+}
+
+/**
+ * Map of extra service_name => resolved unit price for a Single Day booking.
+ *
+ * @param int                     $post_id   rbfw_item id.
+ * @param array<string,int|float> $type_info rent_type => qty chosen.
+ * @return array<string,float>
+ */
+function rbfw_get_sd_extra_service_prices_map( $post_id, $type_info = array() ) {
+	$rows = get_post_meta( $post_id, 'rbfw_extra_service_data', true );
+	if ( empty( $rows ) || ! is_array( $rows ) ) {
+		return array();
+	}
+
+	$map = array();
+	foreach ( $rows as $row ) {
+		if ( ! is_array( $row ) || empty( $row['service_name'] ) ) {
+			continue;
+		}
+		$name         = (string) $row['service_name'];
+		$map[ $name ] = rbfw_calc_sd_extra_service_unit_price( $post_id, $row, $type_info );
+	}
+
+	return $map;
+}
+
+/**
  * Surcharge for ONE unit of a variation value on a multi-day booking.
  *
  * Prices the variation THROUGH the item's own duration engine
