@@ -72,6 +72,8 @@ try {
 	$end   = gmdate( 'Y-m-d', strtotime( '+32 days' ) );
 
 	// Add to cart through WooCommerce's own form handler (the Book Now path).
+	// No redirect-and-exit after add to cart (the plugin's default setting sends buyers to checkout).
+	add_filter( 'woocommerce_add_to_cart_redirect', '__return_false', 99 );
 	$book = static function ( $units, $seats, $locks ) use ( $item, $product, $start, $end ) {
 		WC()->cart->empty_cart();
 		wc_clear_notices();

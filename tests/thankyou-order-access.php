@@ -49,12 +49,11 @@ $user = static function ( $role ) use ( &$users ) {
     return $id;
 };
 
-// rbfw_get_option() returns null under WP-CLI, so the shortcode's "is this the Thank You
-// page" check compares the queried object id with null: render with none (id 0) to pass it.
+// The shortcode only renders on the configured Thank You page, so query that page.
 $render = static function ( $viewer, $get ) {
     wp_set_current_user( $viewer );
     $_GET                    = $get;
-    $GLOBALS['wp_query']     = new WP_Query();
+    $GLOBALS['wp_query']     = new WP_Query( array( 'page_id' => (int) rbfw_get_option( 'rbfw_thankyou_page', 'rbfw_basic_gen_settings' ) ) );
     $GLOBALS['wp_the_query'] = $GLOBALS['wp_query'];
     $html                    = (string) do_shortcode( '[rbfw_thankyou]' );
     $_GET                    = array();
