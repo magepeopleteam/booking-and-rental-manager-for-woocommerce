@@ -372,5 +372,6 @@
 				<?php
 			}
 		}
-		$RBFW_Timeslots_Page = new RBFW_Timeslots_Page();
+		// $GLOBALS, so it is still a global when WordPress is loaded from inside a function.
+		$GLOBALS['RBFW_Timeslots_Page'] = new RBFW_Timeslots_Page();
 	}

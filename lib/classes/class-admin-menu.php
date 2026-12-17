@@ -1124,4 +1124,6 @@
 			}
 		}
 	}
-	$rbfw = new MageRBFWClass();
+	// Assigned through $GLOBALS: when WordPress is loaded from inside a function (WP-CLI,
+	// BlogVault, MalCare...) a plain variable here would be local to that function.
+	$GLOBALS['rbfw'] = new MageRBFWClass();

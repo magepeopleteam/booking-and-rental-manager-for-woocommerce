@@ -84,6 +84,8 @@ try {
 		wc_clear_notices();
 	};
 
+	// No redirect-and-exit after add to cart (the plugin's default setting sends buyers to checkout).
+	add_filter( 'woocommerce_add_to_cart_redirect', '__return_false', 99 );
 	// Classic form post (WC_Form_Handler), the path the Book Now button uses.
 	$form_post = static function () use ( $form, $product ) {
 		$_POST                = $form();

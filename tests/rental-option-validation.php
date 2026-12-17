@@ -243,6 +243,8 @@ try {
 	$errors  = static function () {
 		return implode( ' ', wp_list_pluck( wc_get_notices( 'error' ), 'notice' ) );
 	};
+	// No redirect-and-exit after add to cart (the plugin's default setting sends buyers to checkout).
+	add_filter( 'woocommerce_add_to_cart_redirect', '__return_false', 99 );
 	$form_post = static function ( $form ) use ( $product ) {
 		WC()->cart->empty_cart();
 		wc_clear_notices();

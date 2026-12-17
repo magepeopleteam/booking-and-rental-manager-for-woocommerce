@@ -582,14 +582,20 @@ function rbfw_url_exclude_search_engine() {
 		return $arr;
 	}
 	function rbfw_get_option( $option, $section, $default = '' ) {
+		global $rbfw;
 
-        // Skip during WP-CLI execution
-        if ( defined('WP_CLI') && WP_CLI ) {
-            return;
-        }
+		if ( is_object( $rbfw ) ) {
+			return $rbfw->get_option_trans( $option, $section, $default );
+		}
 
-        global $rbfw;
-		return $rbfw->get_option_trans( $option, $section, $default );
+		// Settings object not available (yet): read the stored value with the same rules
+		// as MageRBFWClass::get_option_trans() - empty means default, text is escaped.
+		$options = get_option( $section );
+		if ( ! is_array( $options ) || empty( $options[ $option ] ) ) {
+			return $default;
+		}
+
+		return is_array( $options[ $option ] ) ? $options[ $option ] : esc_html( $options[ $option ] );
 	}
 	if ( ! function_exists( 'rbfw_allow_duplicate_rental_cart_items' ) ) {
 		/**
