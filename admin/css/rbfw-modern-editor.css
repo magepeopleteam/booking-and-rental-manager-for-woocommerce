@@ -9106,7 +9106,66 @@ input.rbfw_variation_value.rbfw-var-chip-name {
 .rbfw-me-pricing-classic-wrap .rbfw_pricing_table thead th:nth-child(1) { width: 72px !important; }
 .rbfw-me-pricing-classic-wrap .rbfw_pricing_table thead th:nth-child(4),
 .rbfw-me-pricing-classic-wrap .rbfw_pricing_table thead th:nth-child(5) { width: 110px !important; }
+.rbfw-me-pricing-classic-wrap .rbfw_pricing_table:has(.rbfw-es-pricing-cell) thead th:nth-child(4) { width: 240px !important; }
 .rbfw-me-pricing-classic-wrap .rbfw_pricing_table thead th:nth-child(6) { width: 82px !important; }
+
+/* Extra Service duration-aware pricing cell */
+.rbfw-me-pricing-classic-wrap .rbfw-es-pricing-cell {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+}
+.rbfw-me-pricing-classic-wrap .rbfw-es-pricing-cell .rbfw-es-price-type {
+    background: #fff !important;
+    border: 1px solid #dde4ef !important;
+    border-radius: 6px !important;
+    font-size: 12px !important;
+    height: 32px !important;
+    padding: 0 8px !important;
+    width: 100% !important;
+}
+.rbfw-me-pricing-classic-wrap .rbfw-es-flat-price-wrap {
+    align-items: center !important;
+    display: flex !important;
+    gap: 6px !important;
+}
+.rbfw-me-pricing-classic-wrap .rbfw-es-per-hour-suffix {
+    color: #6b7280 !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    white-space: nowrap !important;
+}
+.rbfw-me-pricing-classic-wrap .rbfw-es-option-prices-wrap {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+}
+.rbfw-me-pricing-classic-wrap .rbfw-es-option-price-row {
+    align-items: center !important;
+    display: flex !important;
+    gap: 6px !important;
+    justify-content: space-between !important;
+    margin: 0 !important;
+}
+.rbfw-me-pricing-classic-wrap .rbfw-es-option-price-row span {
+    color: #4b5563 !important;
+    flex: 1 1 auto !important;
+    font-size: 11.5px !important;
+    font-weight: 500 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+}
+.rbfw-me-pricing-classic-wrap .rbfw-es-option-price-row input[type="number"] {
+    background: #fff !important;
+    border: 1px solid #dde4ef !important;
+    border-radius: 6px !important;
+    box-sizing: border-box !important;
+    font-size: 12.5px !important;
+    height: 30px !important;
+    padding: 0 8px !important;
+    width: 82px !important;
+}
 
 /* New column labels via ::after */
 .rbfw-me-pricing-classic-wrap .rbfw_pricing_table thead th::after {

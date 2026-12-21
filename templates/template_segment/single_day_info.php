@@ -234,15 +234,16 @@ if(isset($_POST['post_id'])){
                                             <div class="rbfw_service_price_wrap">
                                                 <div class="rbfw_qty_input">
                                                     <?php if($max_available_qty){ ?>
+                                                        <?php $rbfw_opt_hours = function_exists( 'rbfw_sd_option_hours' ) ? rbfw_sd_option_hours( $id, $value ) : 0; ?>
                                                         <?php if($rbfw_enable_extra_service_qty=='yes'){ ?>
                                                             <a class="rbfw_qty_minus rbfw_bikecarsd_qty_minus"><i class="fas fa-minus"></i></a>
-                                                            <input type="number" min="0" max="<?php echo esc_attr($max_available_qty); ?>" value="0" name="rbfw_bikecarsd_info[<?php echo esc_attr($i) ?>][qty]" class="rbfw_bikecarsd_qty" data-price="<?php echo esc_attr($type_price); ?>" data-seasonal="<?php echo esc_attr( $rbfw_is_seasonal ); ?>" data-type="<?php echo esc_attr($value['rent_type']); ?>" data-cat="bikecarsd" />
+                                                            <input type="number" min="0" max="<?php echo esc_attr($max_available_qty); ?>" value="0" name="rbfw_bikecarsd_info[<?php echo esc_attr($i) ?>][qty]" class="rbfw_bikecarsd_qty" data-price="<?php echo esc_attr($type_price); ?>" data-hours="<?php echo esc_attr($rbfw_opt_hours); ?>" data-seasonal="<?php echo esc_attr( $rbfw_is_seasonal ); ?>" data-type="<?php echo esc_attr($value['rent_type']); ?>" data-cat="bikecarsd" />
                                                             <a class="rbfw_qty_plus rbfw_bikecarsd_qty_plus"><i class="fas fa-plus"></i></a>
                                                         <?php }else{ ?>
                                                             <label class="switch">
                                                                 <input type="checkbox" class="rbfw_bikecarsd_checkbox" data-quantity_fixed="checkbox">
                                                                 <span class="slider round"></span>
-                                                                <input style="display:none" type="number" min="0" max="<?php echo esc_attr($max_available_qty); ?>" value="0" name="rbfw_bikecarsd_info[<?php echo esc_attr($i) ?>][qty]" class="rbfw_bikecarsd_qty" data-price="<?php echo esc_attr($type_price); ?>" data-seasonal="<?php echo esc_attr( $rbfw_is_seasonal ); ?>" data-type="<?php echo esc_attr($value['rent_type']); ?>" data-cat="bikecarsd" />
+                                                                <input style="display:none" type="number" min="0" max="<?php echo esc_attr($max_available_qty); ?>" value="0" name="rbfw_bikecarsd_info[<?php echo esc_attr($i) ?>][qty]" class="rbfw_bikecarsd_qty" data-price="<?php echo esc_attr($type_price); ?>" data-hours="<?php echo esc_attr($rbfw_opt_hours); ?>" data-seasonal="<?php echo esc_attr( $rbfw_is_seasonal ); ?>" data-type="<?php echo esc_attr($value['rent_type']); ?>" data-cat="bikecarsd" />
                                                             </label>
                                                         <?php } ?>
                                                     <?php }else{ ?>
@@ -308,6 +309,14 @@ if(isset($_POST['post_id'])){
                                 $max_es_available_qty = rbfw_get_bike_car_sd_es_available_qty($id, $selected_date, $value['service_name']);
 
                                 if(isset($value['service_qty']) && ($value['service_qty'] > 0)){
+                                    $es_base_price    = isset( $value['service_price'] ) && '' !== $value['service_price'] ? (float) $value['service_price'] : 0.0;
+                                    $es_price_type    = function_exists( 'rbfw_normalize_sd_extra_service_price_type' ) ? rbfw_normalize_sd_extra_service_price_type( $value['service_price_type'] ?? 'fixed' ) : 'fixed';
+                                    $es_option_prices = ( isset( $value['service_prices'] ) && is_array( $value['service_prices'] ) ) ? $value['service_prices'] : array();
+                                    $es_init_price    = function_exists( 'rbfw_calc_sd_extra_service_unit_price' ) ? rbfw_calc_sd_extra_service_unit_price( $id, $value, array() ) : $es_base_price;
+                                    if ( 'per_option' === $es_price_type && $es_init_price <= 0 && ! empty( $es_option_prices ) ) {
+                                        $es_init_price = (float) min( array_map( 'floatval', $es_option_prices ) );
+                                    }
+                                    $es_option_json   = wp_json_encode( (object) $es_option_prices );
                                     ?>
                                     <tr>
                                         <?php
@@ -333,23 +342,23 @@ if(isset($_POST['post_id'])){
                                                 <input type="hidden" name="rbfw_service_info[<?php echo esc_attr($c) ?>][service_name]" value="<?php echo esc_attr($value['service_name']); ?>"/>
                                             </div>
                                         </td>
-                                        <td class="w_30_pc">
-                                            <?php echo wp_kses(wc_price($value['service_price']),rbfw_allowed_html()); ?>
+                                        <td class="w_30_pc rbfw-es-row-price">
+                                            <?php echo wp_kses(wc_price($es_init_price),rbfw_allowed_html()); ?><?php if ( 'per_hour' === $es_price_type ) { echo ' <small>' . esc_html__( '/ hr', 'booking-and-rental-manager-for-woocommerce' ) . '</small>'; } ?>
                                         </td>
                                         <td class="w_20_pc">
                                             <div class="rbfw_service_price_wrap">
-                                                <input type="hidden" name="rbfw_service_info[<?php echo esc_attr($c) ?>][service_price]" value="<?php echo esc_attr($value['service_price']); ?>"/>
+                                                <input type="hidden" name="rbfw_service_info[<?php echo esc_attr($c) ?>][service_price]" value="<?php echo esc_attr($es_init_price); ?>"/>
                                                 <div class="rbfw_qty_input">
                                                     <?php if($max_es_available_qty){ ?>
                                                         <?php if($rbfw_enable_extra_service_qty=='yes'){ ?>
                                                             <a class="rbfw_qty_minus rbfw_servicesd_qty_minus"><i class="fas fa-minus"></i></a>
-                                                            <input type="number" min="0" max="<?php echo esc_attr($max_es_available_qty) ?>" value="0" name="rbfw_service_info[<?php echo esc_attr($c) ?>][service_qty]" class="rbfw_servicesd_qty" data-price="<?php echo esc_attr($value['service_price']); ?>" data-type="<?php echo esc_attr($value['service_name']); ?>" data-cat="service"/>
+                                                            <input type="number" min="0" max="<?php echo esc_attr($max_es_available_qty) ?>" value="0" name="rbfw_service_info[<?php echo esc_attr($c) ?>][service_qty]" class="rbfw_servicesd_qty" data-price="<?php echo esc_attr($es_init_price); ?>" data-base-price="<?php echo esc_attr($es_base_price); ?>" data-price-type="<?php echo esc_attr($es_price_type); ?>" data-prices="<?php echo esc_attr($es_option_json); ?>" data-type="<?php echo esc_attr($value['service_name']); ?>" data-cat="service"/>
                                                             <a class="rbfw_qty_plus rbfw_servicesd_qty_plus"><i class="fas fa-plus"></i></a>
                                                         <?php }else{ ?>
                                                             <label class="switch">
                                                                 <input type="checkbox" class="rbfw_extra_service_sd_checkbox"  data-quantity_fixed="checkbox">
                                                                 <span class="slider round"></span>
-                                                                <input style="display: none" type="number" min="0" max="<?php echo esc_attr($max_es_available_qty) ?>" value="0" name="rbfw_service_info[<?php echo esc_attr($c)?>][service_qty]" class="rbfw_servicesd_qty" data-price="<?php echo esc_attr($value['service_price']); ?>" data-type="<?php echo esc_attr($value['service_name']); ?>" data-cat="service"/>
+                                                                <input style="display: none" type="number" min="0" max="<?php echo esc_attr($max_es_available_qty) ?>" value="0" name="rbfw_service_info[<?php echo esc_attr($c)?>][service_qty]" class="rbfw_servicesd_qty" data-price="<?php echo esc_attr($es_init_price); ?>" data-base-price="<?php echo esc_attr($es_base_price); ?>" data-price-type="<?php echo esc_attr($es_price_type); ?>" data-prices="<?php echo esc_attr($es_option_json); ?>" data-type="<?php echo esc_attr($value['service_name']); ?>" data-cat="service"/>
                                                             </label>
                                                         <?php } ?>
                                                     <?php }else{ ?>

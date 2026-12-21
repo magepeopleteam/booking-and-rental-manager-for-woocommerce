@@ -878,7 +878,8 @@ function fetch_order_details_callback() {
                     $tax = ! empty( $ticket_info['rbfw_mps_tax'] ) ? $ticket_info['rbfw_mps_tax'] : 0;
                     if ( $rent_type == 'bike_car_sd' || $rent_type == 'appointment' ) {
                         $BikeCarSdClass = new RBFW_BikeCarSd_Function();
-                        $rent_info      = ! empty( $ticket_info['rbfw_type_info'] ) ? $ticket_info['rbfw_type_info'] : [];
+                        $raw_type_info  = ! empty( $ticket_info['rbfw_type_info'] ) ? $ticket_info['rbfw_type_info'] : [];
+                        $rent_info      = $raw_type_info;
                         if( rbfw_booking_has_time( $rbfw_start_time ) && rbfw_booking_has_time( $rbfw_end_time ) ){
                             $rbfw_end_datetime = rbfw_get_datetime($ticket_info['rbfw_end_datetime'], 'date-time-text');
                         }else{
@@ -886,7 +887,7 @@ function fetch_order_details_callback() {
                         }
                         $service_info   = ! empty( $ticket_info['rbfw_service_info'] ) ? $ticket_info['rbfw_service_info'] : [];
                         $rent_info      = $BikeCarSdClass->rbfw_get_bikecarsd_rent_info( $item_id, $rent_info , $ticket_info['rbfw_start_date']);
-                        $service_info   = $BikeCarSdClass->rbfw_get_bikecarsd_service_info( $item_id, $service_info );
+                        $service_info   = $BikeCarSdClass->rbfw_get_bikecarsd_service_info( $item_id, $service_info, $raw_type_info );
                     } elseif ( $rent_type == 'bike_car_md' || $rent_type == 'dress' || $rent_type == 'equipment' || $rent_type == 'others' ) {
                         $BikeCarMdClass = new RBFW_BikeCarMd_Function();
                         $service_info   = ! empty( $ticket_info['rbfw_service_info'] ) ? $ticket_info['rbfw_service_info'] : [];
@@ -1647,10 +1648,11 @@ function rbfw_order_meta_box_callback() {
                 $tax_status = rbfw_booking_tax_note( $order_id );
                 if ( $rent_type == 'bike_car_sd' || $rent_type == 'appointment' ) {
                     $BikeCarSdClass = new RBFW_BikeCarSd_Function();
-                    $rent_info      = ! empty( $ticket_info['rbfw_type_info'] ) ? $ticket_info['rbfw_type_info'] : [];
+                    $raw_type_info  = ! empty( $ticket_info['rbfw_type_info'] ) ? $ticket_info['rbfw_type_info'] : [];
+                    $rent_info      = $raw_type_info;
                     $service_info   = ! empty( $ticket_info['rbfw_service_info'] ) ? $ticket_info['rbfw_service_info'] : [];
                     $rent_info      = $BikeCarSdClass->rbfw_get_bikecarsd_rent_info( $item_id, $rent_info );
-                    $service_info   = $BikeCarSdClass->rbfw_get_bikecarsd_service_info( $item_id, $service_info );
+                    $service_info   = $BikeCarSdClass->rbfw_get_bikecarsd_service_info( $item_id, $service_info, $raw_type_info );
                     $pickup_point   = ! empty( $ticket_info['rbfw_pickup_point'] ) ? $ticket_info['rbfw_pickup_point'] : '';
                     $dropoff_point  = ! empty( $ticket_info['rbfw_dropoff_point'] ) ? $ticket_info['rbfw_dropoff_point'] : '';
                 } elseif ( $rent_type == 'bike_car_md' || $rent_type == 'dress' || $rent_type == 'equipment' || $rent_type == 'others' ) {

@@ -123,10 +123,27 @@
 				<div class="rbfw_day_wise_price">
 					<table>
 						<tbody>
-						<?php foreach ( $rbfw_pi_services as $rbfw_pi_service ) : ?>
+						<?php foreach ( $rbfw_pi_services as $rbfw_pi_service ) :
+							$rbfw_pi_svc_type  = function_exists( 'rbfw_normalize_sd_extra_service_price_type' ) ? rbfw_normalize_sd_extra_service_price_type( $rbfw_pi_service['service_price_type'] ?? 'fixed' ) : 'fixed';
+							$rbfw_pi_svc_base  = isset( $rbfw_pi_service['service_price'] ) && is_numeric( $rbfw_pi_service['service_price'] ) ? (float) $rbfw_pi_service['service_price'] : 0.0;
+							$rbfw_pi_svc_opts  = ( isset( $rbfw_pi_service['service_prices'] ) && is_array( $rbfw_pi_service['service_prices'] ) ) ? array_filter( $rbfw_pi_service['service_prices'], 'is_numeric' ) : array();
+							?>
 							<tr>
 								<td><strong><?php echo esc_html( $rbfw_pi_service['service_name'] ); ?></strong></td>
-								<td><?php echo wp_kses_post( wc_price( isset( $rbfw_pi_service['service_price'] ) ? (float) $rbfw_pi_service['service_price'] : 0 ) ); ?></td>
+								<td><?php
+									if ( 'per_hour' === $rbfw_pi_svc_type ) {
+										echo wp_kses_post( wc_price( $rbfw_pi_svc_base ) ) . ' / ' . esc_html__( 'hr', 'booking-and-rental-manager-for-woocommerce' );
+									} elseif ( 'per_option' === $rbfw_pi_svc_type && ! empty( $rbfw_pi_svc_opts ) ) {
+										$rbfw_pi_vals = array_map( 'floatval', $rbfw_pi_svc_opts );
+										$rbfw_pi_min  = min( $rbfw_pi_vals );
+										$rbfw_pi_max  = max( $rbfw_pi_vals );
+										echo $rbfw_pi_min !== $rbfw_pi_max
+											? wp_kses_post( wc_price( $rbfw_pi_min ) ) . ' – ' . wp_kses_post( wc_price( $rbfw_pi_max ) )
+											: wp_kses_post( wc_price( $rbfw_pi_min ) );
+									} else {
+										echo wp_kses_post( wc_price( $rbfw_pi_svc_base ) );
+									}
+								?></td>
 							</tr>
 						<?php endforeach; ?>
 						</tbody>

@@ -757,24 +757,8 @@ if ( ! class_exists( 'RBFW_Modern_Editor' ) ) {
 			}
 
 		/* ── Extra service table (service_name[], service_price[], etc.) ── */
-			$input = RBFW_Function::data_sanitize( wp_unslash( $_POST ) );
-			$names       = $input['service_name']  ?? [];
-			$prices      = $input['service_price'] ?? [];
-			$descs       = $input['service_desc']  ?? [];
-			$qtys        = $input['service_qty']   ?? [];
-			$imgs        = $input['service_img']   ?? [];
-			$new_extra   = [];
-			$count = RBFW_Extra_Service::is_table_hidden( $post_id, $item_type ) ? 0 : count( $names );
-			for ( $i = 0; $i < $count; $i++ ) {
-				if ( ! empty( $names[ $i ] ) ) {
-					$row = [ 'service_name' => sanitize_text_field( $names[ $i ] ) ];
-					if ( isset( $prices[ $i ] ) )  $row['service_price'] = sanitize_text_field( $prices[ $i ] );
-					if ( isset( $descs[ $i ] ) )   $row['service_desc']  = sanitize_text_field( $descs[ $i ] );
-					if ( isset( $qtys[ $i ] ) )    $row['service_qty']   = sanitize_text_field( $qtys[ $i ] );
-					if ( isset( $imgs[ $i ] ) )    $row['service_img']   = sanitize_text_field( $imgs[ $i ] );
-					$new_extra[] = $row;
-				}
-			}
+			$input     = RBFW_Function::data_sanitize( wp_unslash( $_POST ) );
+			$new_extra = apply_filters( 'rbfw_extra_service_arr_save', RBFW_Extra_Service::build_extra_service_rows_from_input( $input, (int) $post_id, $item_type ) );
 			if ( ! empty( $new_extra ) ) {
 				update_post_meta( $post_id, 'rbfw_extra_service_data', wp_slash( $new_extra ) );
 			} elseif ( ! RBFW_Extra_Service::is_table_hidden( $post_id, $item_type ) || isset( $_POST['service_name'] ) ) {

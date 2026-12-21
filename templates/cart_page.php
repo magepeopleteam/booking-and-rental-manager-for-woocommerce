@@ -308,10 +308,11 @@ $rbfw_management_info 	= $cart_item['rbfw_management_info'] ?? [];
 
     $rent_desc = array_column($rbfw_bikecarsd_data,'short_desc','rent_type');
 
-    if(! empty($rbfw_extra_service_data)):
-        $extra_services = array_column($rbfw_extra_service_data,'service_price','service_name');
-    else:
-        $extra_services = array();
+    $extra_services = function_exists( 'rbfw_get_sd_extra_service_prices_map' )
+        ? rbfw_get_sd_extra_service_prices_map( $rbfw_id, $rbfw_type_info )
+        : array();
+    if ( empty( $extra_services ) && ! empty( $rbfw_extra_service_data ) ) :
+        $extra_services = array_column( $rbfw_extra_service_data, 'service_price', 'service_name' );
     endif;
 
     $rbfw_bikecarsd_duration_price 	= $cart_item['rbfw_bikecarsd_duration_price'] ? $cart_item['rbfw_bikecarsd_duration_price'] : '';

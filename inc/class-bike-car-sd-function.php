@@ -144,14 +144,17 @@
 				return $main_array;
 			}
 
-			public function rbfw_get_bikecarsd_service_info( $product_id, $service_info ) {
-				$main_array              = [];
-				$rbfw_extra_service_data = get_post_meta( $product_id, 'rbfw_extra_service_data', true ) ? get_post_meta( $product_id, 'rbfw_extra_service_data', true ) : array();
-				if ( ! empty( $rbfw_extra_service_data ) ):
-					$extra_services = array_column( $rbfw_extra_service_data, 'service_price', 'service_name' );
-				else:
-					$extra_services = array();
-				endif;
+			public function rbfw_get_bikecarsd_service_info( $product_id, $service_info, $type_info = array() ) {
+				$main_array     = [];
+				$extra_services = function_exists( 'rbfw_get_sd_extra_service_prices_map' )
+					? rbfw_get_sd_extra_service_prices_map( $product_id, $type_info )
+					: array();
+				if ( empty( $extra_services ) ) {
+					$rbfw_extra_service_data = get_post_meta( $product_id, 'rbfw_extra_service_data', true ) ? get_post_meta( $product_id, 'rbfw_extra_service_data', true ) : array();
+					if ( ! empty( $rbfw_extra_service_data ) ) {
+						$extra_services = array_column( $rbfw_extra_service_data, 'service_price', 'service_name' );
+					}
+				}
 				foreach ( $service_info as $key => $value ) {
 					$service_name = $key; //Type1
 					if ( $value > 0 ) {
@@ -182,12 +185,15 @@
 					else:
 						$rent_types = array();
 					endif;
-					$rbfw_extra_service_data = get_post_meta( $product_id, 'rbfw_extra_service_data', true ) ? get_post_meta( $product_id, 'rbfw_extra_service_data', true ) : array();
-					if ( ! empty( $rbfw_extra_service_data ) ):
-						$extra_services = array_column( $rbfw_extra_service_data, 'service_price', 'service_name' );
-					else:
-						$extra_services = array();
-					endif;
+					$extra_services = function_exists( 'rbfw_get_sd_extra_service_prices_map' )
+						? rbfw_get_sd_extra_service_prices_map( $product_id, $rbfw_type_info )
+						: array();
+					if ( empty( $extra_services ) ) {
+						$rbfw_extra_service_data = get_post_meta( $product_id, 'rbfw_extra_service_data', true ) ? get_post_meta( $product_id, 'rbfw_extra_service_data', true ) : array();
+						if ( ! empty( $rbfw_extra_service_data ) ) {
+							$extra_services = array_column( $rbfw_extra_service_data, 'service_price', 'service_name' );
+						}
+					}
 
 
                     foreach ( $rbfw_rent_data as $key => $value ){
@@ -316,12 +322,15 @@
 					else:
 						$rent_types = array();
 					endif;
-					$rbfw_extra_service_data = get_post_meta( $product_id, 'rbfw_extra_service_data', true ) ? get_post_meta( $product_id, 'rbfw_extra_service_data', true ) : '';
-					if ( ! empty( $rbfw_extra_service_data ) ):
-						$extra_services = array_column( $rbfw_extra_service_data, 'service_price', 'service_name' );
-					else:
-						$extra_services = array();
-					endif;
+					$extra_services = function_exists( 'rbfw_get_sd_extra_service_prices_map' )
+						? rbfw_get_sd_extra_service_prices_map( $product_id, $rbfw_bikecarsd_info )
+						: array();
+					if ( empty( $extra_services ) ) {
+						$rbfw_extra_service_data = get_post_meta( $product_id, 'rbfw_extra_service_data', true ) ? get_post_meta( $product_id, 'rbfw_extra_service_data', true ) : '';
+						if ( ! empty( $rbfw_extra_service_data ) ) {
+							$extra_services = array_column( $rbfw_extra_service_data, 'service_price', 'service_name' );
+						}
+					}
 
                     foreach ( $rbfw_rent_data as $key => $value ){
                         $rent_type = $value['rent_type'];

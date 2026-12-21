@@ -84,6 +84,10 @@ if ( ! ( isset( $_POST['nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_un
                         $max_es_available_qty = rbfw_get_bike_car_sd_es_available_qty($id, $start_date, $value['service_name']);
 
                         if( isset($value['service_qty']) && $value['service_qty'] > 0 ){
+                            $es_base_price    = isset( $value['service_price'] ) && '' !== $value['service_price'] ? (float) $value['service_price'] : 0.0;
+                            $es_price_type    = function_exists( 'rbfw_normalize_sd_extra_service_price_type' ) ? rbfw_normalize_sd_extra_service_price_type( $value['service_price_type'] ?? 'fixed' ) : 'fixed';
+                            $es_option_prices = ( isset( $value['service_prices'] ) && is_array( $value['service_prices'] ) ) ? $value['service_prices'] : array();
+                            $es_init_price    = function_exists( 'rbfw_calc_sd_extra_service_unit_price' ) ? rbfw_calc_sd_extra_service_unit_price( $id, $value, array( $service_type => 1 ) ) : $es_base_price;
                             ?>
                             <div class="rbfw-optional-add-ons">
                                     <div>
@@ -104,16 +108,16 @@ if ( ! ( isset( $_POST['nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_un
                                             <input type="hidden" name="rbfw_service_info[<?php echo esc_attr($c); ?>][service_name]" value="<?php echo esc_attr($value['service_name']); ?>"/>
                                         </div>
                                     </div>
-                                    <div>
-                                        <?php echo wp_kses(wc_price($value['service_price']) , rbfw_allowed_html()); ?>
+                                    <div class="rbfw-es-row-price">
+                                        <?php echo wp_kses(wc_price($es_init_price) , rbfw_allowed_html()); ?>
                                     </div>
                                     <div>
                                         <div class="rbfw_service_price_wrap">
-                                            <input type="hidden" name="rbfw_service_info[<?php echo esc_attr($c); ?>][service_price]" value="<?php echo esc_attr($value['service_price']); ?>"/>
+                                            <input type="hidden" name="rbfw_service_info[<?php echo esc_attr($c); ?>][service_price]" value="<?php echo esc_attr($es_init_price); ?>"/>
                                             <div class="rbfw_qty_input">
                                                 <?php if($max_es_available_qty){ ?>
                                                     <a class="rbfw_qty_minus rbfw_timely_es_qty_minus"><i class="fas fa-minus"></i></a>
-                                                    <input type="number" min="0" max="<?php echo esc_attr($max_es_available_qty) ?>" value="0" name="rbfw_service_info[<?php echo esc_attr($c); ?>][service_qty]" class="rbfw_timely_es_qty" data-price="<?php echo esc_attr($value['service_price']); ?>" data-type="<?php echo esc_attr($value['service_name']); ?>" data-cat="service"/>
+                                                    <input type="number" min="0" max="<?php echo esc_attr($max_es_available_qty) ?>" value="0" name="rbfw_service_info[<?php echo esc_attr($c); ?>][service_qty]" class="rbfw_timely_es_qty" data-price="<?php echo esc_attr($es_init_price); ?>" data-base-price="<?php echo esc_attr($es_base_price); ?>" data-price-type="<?php echo esc_attr($es_price_type); ?>" data-prices="<?php echo esc_attr( wp_json_encode( (object) $es_option_prices ) ); ?>" data-type="<?php echo esc_attr($value['service_name']); ?>" data-cat="service"/>
                                                     <a class="rbfw_qty_plus rbfw_timely_es_qty_plus"><i class="fas fa-plus"></i></a>
                                                 <?php }else{ ?>
                                                     <div style="width: 120px"><?php esc_html_e('Sold Out','booking-and-rental-manager-for-woocommerce'); ?></div>
