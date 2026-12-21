@@ -125,7 +125,7 @@
 					foreach ( $rbfw_feature_category as $value ) {
 						$cat_features     = $value['cat_features'] ? $value['cat_features'] : [];
 						$cat_title        = $value['cat_title'];
-						$all_cat_features .= '<h2 class="rbfw_popup_fearure_title rbfw_popup_fearure_title_color">' . $cat_title . '</h2>';
+						$all_cat_features .= '<h2 class="rbfw_popup_fearure_title rbfw_popup_fearure_title_color">' . esc_html( $cat_title ) . '</h2>';
 						if ( ! empty( $cat_features ) ) {
 							$all_cat_features .= '<ul class="rbfw_popup_fearure_lists">';
 							foreach ( $cat_features as $features ) {
@@ -133,8 +133,7 @@
 								$title       = $features['title'];
 								$rand_number = wp_rand();
 								if ( $title ) {
-									$icom             = esc_html( $icon );
-									$all_cat_features .= "<li class='bfw_rent_list_items title  $rand_number '><span class='bfw_rent_list_items_icon'><i class='$icom'></i></span>  $title </li>";
+									$all_cat_features .= "<li class='bfw_rent_list_items title  " . esc_attr( $rand_number ) . " '><span class='bfw_rent_list_items_icon'><i class='" . esc_attr( $icon ) . "'></i></span>  " . esc_html( $title ) . ' </li>';
 								}
 							}
 							$all_cat_features .= '</ul>';
