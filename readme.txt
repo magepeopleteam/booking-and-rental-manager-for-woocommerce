@@ -3,7 +3,7 @@ Contributors: magepeopleteam, aamahin, raselsha, rabiul042
 Plugin link: https://mage-people.com/
 Tags: woocommerce rental, rental booking, booking calendar, car rental, bike rental
 Requires at least: 5.3
-Stable tag: 2.8.10
+Stable tag: 2.8.11
 Tested up to: 7.2
 Requires PHP: 7.0
 License: GPLv2 or later
@@ -223,6 +223,11 @@ Appneck SDK *does not gather any data by default.* The SDK only starts gathering
 Learn more about how [Appsero collects and uses data](https://appneck.com/privacy-policy/).
 
 == Changelog ==
+= 2.8.11 =
+* Security: Rental item feature icons are saved and shown as CSS class names only.
+* Fix: Tighter booking checks for rental periods, booking saves and linked products.
+* Fix: Fatal error when WordPress is loaded inside a function (BlogVault, MalCare, WP Remote).
+
 = 2.8.10 =
 * Improvement: Rbfw: Fix single hero colors, gallery padding/popup, feature icons, and share controls.
 
