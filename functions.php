@@ -176,21 +176,54 @@ function rbfw_feature_category_has_disallowed_types( $value ) {
  */
 function rbfw_sanitize_feature_category_array( $value ) {
     if ( class_exists( 'RBFW_Function' ) ) {
-        return RBFW_Function::data_sanitize( $value );
+        $value = RBFW_Function::data_sanitize( $value );
+    } else {
+        array_walk_recursive(
+            $value,
+            static function ( &$item ) {
+                if ( is_scalar( $item ) ) {
+                    $item = sanitize_text_field( $item );
+                } else {
+                    $item = '';
+                }
+            }
+        );
     }
 
-    array_walk_recursive(
-        $value,
-        static function ( &$item ) {
-            if ( is_scalar( $item ) ) {
-                $item = sanitize_text_field( $item );
-            } else {
-                $item = '';
+    if ( ! is_array( $value ) ) {
+        return $value;
+    }
+
+    // Icons are printed inside class="...": keep CSS class names only. The text
+    // sanitizers above leave quotes, which would end the attribute.
+    foreach ( $value as $cat_key => $category ) {
+        if ( ! is_array( $category ) || empty( $category['cat_features'] ) || ! is_array( $category['cat_features'] ) ) {
+            continue;
+        }
+        foreach ( $category['cat_features'] as $feature_key => $feature ) {
+            if ( is_array( $feature ) && array_key_exists( 'icon', $feature ) ) {
+                $value[ $cat_key ]['cat_features'][ $feature_key ]['icon'] = rbfw_sanitize_icon_class( $feature['icon'] );
             }
         }
-    );
+    }
 
     return $value;
+}
+
+/**
+ * Reduce an icon value to space-separated CSS class names (e.g. "fas fa-wifi").
+ *
+ * @param mixed $icon Stored or posted icon value.
+ *
+ * @return string
+ */
+function rbfw_sanitize_icon_class( $icon ) {
+    if ( ! is_scalar( $icon ) ) {
+        return '';
+    }
+    $classes = array_filter( array_map( 'sanitize_html_class', preg_split( '/\s+/', (string) $icon, -1, PREG_SPLIT_NO_EMPTY ) ) );
+
+    return implode( ' ', $classes );
 }
 
 /**

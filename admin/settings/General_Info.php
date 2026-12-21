@@ -628,7 +628,7 @@
                                                                                 <div class="item">
                                                                                     <a href="#rbfw_features_icon_list_wrapper" class="rbfw_feature_icon_btn btn" data-key="<?php echo esc_attr( $c ); ?>"><i class="fas fa-circle-plus"></i> <?php _e('Icon','booking-and-rental-manager-for-woocommerce'); ?></a>
                                                                                     <div class="rbfw_feature_icon_preview" data-key="<?php echo esc_attr( $c ); ?>"><?php if ( $icon ) {
-																							echo '<i class="' . wp_kses_post( $icon ) . '"></i>';
+																							echo '<i class="' . esc_attr( rbfw_sanitize_icon_class( $icon ) ) . '"></i>';
 																						} ?></div>
                                                                                     <input type='hidden' name='rbfw_feature_category[<?php echo esc_attr( $i ); ?>][cat_features][<?php echo esc_attr( $c ); ?>][icon]' placeholder='<?php echo esc_attr__( 'Icon', 'booking-and-rental-manager-for-woocommerce' ); ?>' value='<?php echo esc_attr( $icon ); ?>' data-key="<?php echo esc_attr( $c ); ?>" class="rbfw_feature_icon"/>
                                                                                     <input type='text' name='rbfw_feature_category[<?php echo esc_attr( $i ); ?>][cat_features][<?php echo esc_attr( $c ); ?>][title]' placeholder='<?php echo esc_attr( $placeholder ); ?>' value="<?php echo esc_attr( $title ); ?>" data-key="<?php echo esc_attr( $c ); ?>"/>
