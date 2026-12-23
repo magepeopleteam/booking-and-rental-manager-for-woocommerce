@@ -1,7 +1,9 @@
 jQuery(document).ready(function($) {
 
 
-    jQuery(".dependency-field").formFieldDependency({});
+    // Only the plugin's own settings rows: never markup saved inside an
+    // item's content, such as a FAQ answer shown on the edit screen.
+    jQuery(".dependency-field").not(".faq-content *, .rbfw-me-faq-item__content *, .rbfw-faq-item *").formFieldDependency({});
     jQuery(".sortable").sortable({ handle: ".sort" });
     jQuery('.colorpicker').wpColorPicker();
 

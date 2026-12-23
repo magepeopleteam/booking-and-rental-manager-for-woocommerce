@@ -3,6 +3,46 @@
 		exit;
 	}
 
+	if ( ! function_exists( 'rbfw_faq_allowed_html' ) ) {
+		/**
+		 * HTML allowed in an item's FAQ answer: the post allow-list without
+		 * class and data-* attributes. The admin scripts act on elements by
+		 * class and read data-* values (for example .dependency-field and its
+		 * data-depends JSON), so FAQ text written by a Contributor must not be
+		 * able to carry them into the edit screen.
+		 *
+		 * @return array
+		 */
+		function rbfw_faq_allowed_html() {
+			$allowed = wp_kses_allowed_html( 'post' );
+			foreach ( $allowed as $tag => $attributes ) {
+				if ( ! is_array( $attributes ) ) {
+					continue;
+				}
+				foreach ( array_keys( $attributes ) as $attribute ) {
+					if ( 'class' === $attribute || 0 === strpos( $attribute, 'data-' ) ) {
+						unset( $attributes[ $attribute ] );
+					}
+				}
+				$allowed[ $tag ] = $attributes;
+			}
+			return $allowed;
+		}
+	}
+
+	if ( ! function_exists( 'rbfw_faq_kses' ) ) {
+		/**
+		 * Filter FAQ answer HTML on save and on output (stored answers from
+		 * older versions are filtered when they are printed).
+		 *
+		 * @param mixed $content FAQ answer.
+		 * @return string
+		 */
+		function rbfw_faq_kses( $content ) {
+			return wp_kses( is_scalar( $content ) ? (string) $content : '', rbfw_faq_allowed_html() );
+		}
+	}
+
 	if ( ! function_exists( 'rbfw_regf_attendees_list' ) ) {
 		/**
 		 * Normalise a ticket/order-meta entry into a 0-indexed list of attendee
@@ -1003,7 +1043,7 @@ function rbfw_url_exclude_search_engine() {
                             <p class="rbfw_faq_desc">
 								<?php
 									if ( ! empty( $faq['rbfw_faq_content'] ) ):
-										echo wp_kses_post( $faq['rbfw_faq_content'] );
+										echo rbfw_faq_kses( $faq['rbfw_faq_content'] );
 									endif;
 								?>
                             </p>
@@ -3269,7 +3309,7 @@ function rbfw_timely_available_quantity_updated( $post_id, $start_date, $start_t
                             <p class="rbfw_faq_desc">
 								<?php
 									if ( ! empty( $faq['rbfw_faq_content'] ) ):
-										echo wp_kses_post( $faq['rbfw_faq_content'] );
+										echo rbfw_faq_kses( $faq['rbfw_faq_content'] );
 									endif;
 								?>
                             </p>

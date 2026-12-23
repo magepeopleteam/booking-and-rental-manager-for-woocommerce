@@ -368,11 +368,14 @@
 
         function rbfwUpdateRentTypeDesc($card) {
             if (!$card.length) return;
-            var type_desc = $card.data('rent-type-desc');
+            var type_desc = $card.attr('data-rent-type-desc');
             var name = $card.clone().find('.icon').remove().end().text().trim();
             var $desc = jQuery('.rbfw-rent-type-desc');
             if (!$desc.length) return;
-            $desc.html('<strong class="rbfw-rent-type-desc-name">' + name + '</strong>' + type_desc);
+            // Name as text; the description keeps only its <b> tags.
+            var $name = jQuery('<strong class="rbfw-rent-type-desc-name"></strong>').text(name);
+            var safe_desc = jQuery('<div></div>').text(String(type_desc || '')).html().replace(/&lt;(\/?)b&gt;/g, '<$1b>');
+            $desc.empty().append($name).append(safe_desc);
 
             // Position the ::before arrow relative to the desc box's own left edge
             var descOffset = $desc.offset();

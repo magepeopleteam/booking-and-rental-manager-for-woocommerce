@@ -690,7 +690,11 @@
                             }
                         });
 
-                        update_post_meta($post_id, 'rbfw_service_category_price', wp_json_encode($rbfw_service_category_price_raw));
+                        // Stored as a native array with wp_slash(), as the modern editor does.
+                        // wp_json_encode() without wp_slash() let update_post_meta() strip one
+                        // level of backslashes, so typed text such as \u003c became a live JSON
+                        // escape that json_decode() turned into markup.
+                        update_post_meta($post_id, 'rbfw_service_category_price', wp_slash($rbfw_service_category_price_raw));
                     }
 
 

@@ -159,7 +159,7 @@
                                 </div>
                             </section>
                             <section class="faq-content mB" data-collapse="#faq-content-<?php echo esc_attr( $key ); ?>">
-								<?php echo wpautop( wp_kses_post( $value['rbfw_faq_content'] ) ); ?>
+								<?php echo wpautop( rbfw_faq_kses( $value['rbfw_faq_content'] ) ); ?>
                             </section>
                         </div>
 					<?php
@@ -213,7 +213,7 @@
 				// Sanitize and update data
 				$new_data = [
 					'rbfw_faq_title'   => sanitize_text_field( $_POST['rbfw_faq_title'] ),
-					'rbfw_faq_content' => wp_kses_post( $_POST['rbfw_faq_content'] ),
+					'rbfw_faq_content' => rbfw_faq_kses( $_POST['rbfw_faq_content'] ),
 				];
 			
 				$rbfw_faq[ $faq_item_id ] = $new_data;
@@ -267,7 +267,7 @@
 				// Sanitize user inputs
 				$new_data = [
 					'rbfw_faq_title'   => sanitize_text_field( $_POST['rbfw_faq_title'] ),
-					'rbfw_faq_content' => wp_kses_post( $_POST['rbfw_faq_content'] ),
+					'rbfw_faq_content' => rbfw_faq_kses( $_POST['rbfw_faq_content'] ),
 				];
 			
 				// Retrieve existing FAQ meta
@@ -366,7 +366,7 @@
 				if ( empty( $items ) || ! is_array( $items ) ) return;
 				foreach ( $items as $key => $item ) :
 					$title   = esc_html( $item['rbfw_faq_title']   ?? '' );
-					$content = wp_kses_post( $item['rbfw_faq_content'] ?? '' );
+					$content = rbfw_faq_kses( $item['rbfw_faq_content'] ?? '' );
 					?>
 					<div class="rbfw-me-faq-item" data-id="<?php echo esc_attr( $key ); ?>">
 						<div class="rbfw-me-faq-item__header">
@@ -476,7 +476,7 @@
 				$rbfw_faq   = is_array( $rbfw_faq ) ? $rbfw_faq : [];
 				$rbfw_faq[] = [
 					'rbfw_faq_title'   => sanitize_text_field( wp_unslash( $_POST['rbfw_faq_title'] ) ),
-					'rbfw_faq_content' => wp_kses_post( wp_unslash( $_POST['rbfw_faq_content'] ?? '' ) ),
+					'rbfw_faq_content' => rbfw_faq_kses( wp_unslash( $_POST['rbfw_faq_content'] ?? '' ) ),
 				];
 				update_post_meta( $post_id, 'mep_event_faq', $rbfw_faq );
 
@@ -507,7 +507,7 @@
 
 				$rbfw_faq[ $item_id ] = [
 					'rbfw_faq_title'   => sanitize_text_field( wp_unslash( $_POST['rbfw_faq_title'] ) ),
-					'rbfw_faq_content' => wp_kses_post( wp_unslash( $_POST['rbfw_faq_content'] ?? '' ) ),
+					'rbfw_faq_content' => rbfw_faq_kses( wp_unslash( $_POST['rbfw_faq_content'] ?? '' ) ),
 				];
 				update_post_meta( $post_id, 'mep_event_faq', $rbfw_faq );
 
