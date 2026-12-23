@@ -2538,9 +2538,12 @@
             // Update description box
             var $card = $pricing.find('.rbfw-rent-type[data-rent-type="' + type + '"]');
             if ($card.length) {
-                var desc = $card.data('rent-type-desc') || '';
+                var desc = $card.attr('data-rent-type-desc') || '';
                 var name = $card.clone().find('.icon').remove().end().text().trim();
-                $pricing.find('.rbfw-rent-type-desc').html('<strong class="rbfw-rent-type-desc-name">' + name + '</strong>' + desc);
+                // Name as text; the description keeps only its <b> tags.
+                var $name = $('<strong class="rbfw-rent-type-desc-name"></strong>').text(name);
+                var safeDesc = $('<div></div>').text(String(desc)).html().replace(/&lt;(\/?)b&gt;/g, '<$1b>');
+                $pricing.find('.rbfw-rent-type-desc').empty().append($name).append(safeDesc);
             }
         }
 

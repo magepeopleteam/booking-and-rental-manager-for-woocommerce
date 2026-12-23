@@ -29,6 +29,27 @@
 
 
         /**
+         * Dependency keys and "like" values are CSS selectors. jQuery treats a
+         * string that contains HTML as markup to build, so a key such as
+         * "<img src=x onerror=...>" in a data-depends attribute would create an
+         * element and run its handler. Selectors never need "<", so refuse any
+         * key or value that is not a plain selector string.
+         * @param selector
+         * @returns {boolean}
+         */
+        var isSafeSelector = function(selector) {
+            if (typeof selector !== 'string' || selector === '' || selector.indexOf('<') !== -1) {
+                return false;
+            }
+            try {
+                document.createDocumentFragment().querySelector(selector);
+            } catch (e) {
+                return false;
+            }
+            return true;
+        };
+
+        /**
          * Check array exists on array
          * @param needleArray
          * @param haystackArray
@@ -806,6 +827,13 @@
         var useTypes = function($el, $data) {
             $.each($data, function(selector, depObject) {
 
+                if (!isSafeSelector(selector) || !depObject || typeof depObject !== 'object') {
+                    return;
+                }
+                if (typeof depObject.like !== 'undefined' && !isSafeSelector(depObject.like)) {
+                    return;
+                }
+
 
 
 
@@ -865,15 +893,27 @@
 
         (function($data) {
             $.each($data, function($el, depObject) {
-                useTypes($($el), depObject);
+                if (isSafeSelector($el) && depObject && typeof depObject === 'object') {
+                    useTypes($($el), depObject);
+                }
             });
         })(settings.rules);
 
         return this.each(function() {
-            var $data = JSON.parse($(this).attr(settings.attribute).replace(/'/g, '"'));
+            var $data;
+            try {
+                $data = JSON.parse(String($(this).attr(settings.attribute) || '').replace(/'/g, '"'));
+            } catch (e) {
+                return;
+            }
+            if (!$data || typeof $data !== 'object') {
+                return;
+            }
             var that = $(this);
             $.each($data, function(el, obj) {
-                useTypes(that, obj);
+                if (obj && typeof obj === 'object') {
+                    useTypes(that, obj);
+                }
             });
         });
     }
