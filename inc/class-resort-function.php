@@ -173,7 +173,8 @@
                     // Fees priced like the cart line: percentage of the rental, one-time, or per (weekend) day.
                     $rental_price = (float) $total_room_price + (float) $service_price;
                     foreach ($rbfw_fee_data as $fee) {
-                        if (isset($rbfw_management_info[$fee['label']]) && $rbfw_management_info[$fee['label']] === "yes") {
+                        // Required fees always count, as in the cart line (rbfw_resort_price_calculation()).
+                        if ( rbfw_fee_is_required( $fee ) || ( isset( $fee['label'], $rbfw_management_info[ $fee['label'] ] ) && $rbfw_management_info[ $fee['label'] ] === "yes" ) ) {
                             $fee_amount    = ! empty( $fee['amount'] ) ? (float) $fee['amount'] : 0;
                             $fee_type      = ! empty( $fee['calculation_type'] ) ? $fee['calculation_type'] : 'fixed';
                             $fee_frequency = ! empty( $fee['frequency'] ) ? $fee['frequency'] : 'one-time';
@@ -243,7 +244,7 @@
 					}
 
                     foreach ($rbfw_fee_data as $key=> $fee) {
-                        if (isset($rbfw_management_info[$fee['label']]) && $rbfw_management_info[$fee['label']] === "yes") {
+                        if ( rbfw_fee_is_required( $fee ) || ( isset( $fee['label'], $rbfw_management_info[ $fee['label'] ] ) && $rbfw_management_info[ $fee['label'] ] === "yes" ) ) {
                             $main_array[0]['rbfw_management_info'][ $key ] = $fee['amount'];
                         }
                     }
