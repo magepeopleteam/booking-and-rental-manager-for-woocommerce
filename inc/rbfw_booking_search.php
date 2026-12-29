@@ -473,6 +473,9 @@ function rbfw_booking_search_results_ajax() {
 	if ( ! $start_ts || ! $end_ts || $end_ts < $start_ts ) {
 		wp_send_json_error( array( 'message' => __( 'Please select a valid date range.', 'booking-and-rental-manager-for-woocommerce' ) ) );
 	}
+	if ( rbfw_booking_range_too_long( $start, $end ) ) {
+		wp_send_json_error( array( 'message' => esc_html( rbfw_booking_range_message() ) ) );
+	}
 	$start = gmdate( 'Y-m-d', $start_ts );
 	$end   = gmdate( 'Y-m-d', $end_ts );
 
@@ -739,6 +742,9 @@ function rbfw_booking_quick_add_ajax() {
 	if ( ! $start_ts || ! $end_ts || $end_ts < $start_ts ) {
 		wp_send_json_error( array( 'message' => __( 'Please select a valid date range.', 'booking-and-rental-manager-for-woocommerce' ) ) );
 	}
+	if ( rbfw_booking_range_too_long( $start, $end ) ) {
+		wp_send_json_error( array( 'message' => esc_html( rbfw_booking_range_message() ) ) );
+	}
 	$start = gmdate( 'Y-m-d', $start_ts );
 	$end   = gmdate( 'Y-m-d', $end_ts );
 
@@ -843,7 +849,7 @@ function rbfw_booking_search_item_form_ajax() {
 	}
 
 	/* Prefill the searched dates where the form templates support GET prefill. */
-	if ( '' !== $start && '' !== $end && strtotime( $start ) && strtotime( $end ) ) {
+	if ( '' !== $start && '' !== $end && ! rbfw_booking_range_too_long( $start, $end ) && strtotime( $start ) && strtotime( $end ) ) {
 		$_GET['rbfw_start_date'] = $start;
 		$_GET['rbfw_end_date']   = $end;
 	}

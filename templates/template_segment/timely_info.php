@@ -6,12 +6,14 @@ if ( ! ( isset( $_POST['nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_un
  // Nonce verification
     $id = rbfw_ajax_item_id( 'post_id' );
     $service_price = isset($_POST['service_price']) ? sanitize_text_field(wp_unslash($_POST['service_price'])) : '';
-    $start_date = isset($_POST['rbfw_bikecarsd_selected_date']) ? sanitize_text_field(wp_unslash($_POST['rbfw_bikecarsd_selected_date'])) : '';
-    $start_time = isset($_POST['start_time']) ? sanitize_text_field(wp_unslash($_POST['start_time'])) : '';
+    $start_date = rbfw_ajax_date_text( 'rbfw_bikecarsd_selected_date' );
+    $start_time = rbfw_ajax_date_text( 'start_time' );
     $service_type = isset($_POST['service_type']) ? sanitize_text_field(wp_unslash($_POST['service_type'])) : '';
     $duration = isset($_POST['duration']) ? intval(wp_unslash($_POST['duration'])) : 0;
     $d_type = isset($_POST['d_type']) ? sanitize_text_field(wp_unslash($_POST['d_type'])) : '';
+    // One <option> is printed per unit, so the posted figure may not exceed the stock the item has.
     $available_quantity = isset($_POST['available_quantity']) ? intval(wp_unslash($_POST['available_quantity'])) : 0;
+    $available_quantity = min( $available_quantity, (int) get_post_meta( $id, 'rbfw_item_stock_quantity_timely', true ) );
     $enable_specific_duration = isset($_POST['enable_specific_duration']) ? sanitize_text_field(wp_unslash($_POST['enable_specific_duration'])) : '';
 
     try {

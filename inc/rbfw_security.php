@@ -138,6 +138,172 @@
 		}
 	}
 
+	if ( ! function_exists( 'rbfw_max_booking_range_days' ) ) {
+		/**
+		 * Longest booking, in days, the plugin prices or checks stock for.
+		 *
+		 * Prices and availability are worked out day by day, so without a limit one
+		 * request with a far-away return date keeps the server busy for minutes.
+		 *
+		 * @return int At least 1.
+		 */
+		function rbfw_max_booking_range_days() {
+			/**
+			 * Filters the longest allowed booking period in days.
+			 *
+			 * @param int $days Default 1100 (three years).
+			 */
+			return max( 1, (int) apply_filters( 'rbfw_max_booking_range_days', 1100 ) );
+		}
+	}
+
+	if ( ! function_exists( 'rbfw_booking_range_too_long' ) ) {
+		/**
+		 * Whether two dates are further apart (in either order) than a booking may last.
+		 *
+		 * Text too long to be a date also counts, because reading it is itself
+		 * expensive. Dates that cannot be read are left to the caller's own checks.
+		 *
+		 * @param mixed $start Start date, with or without a time.
+		 * @param mixed $end   End date, with or without a time.
+		 *
+		 * @return bool
+		 */
+		function rbfw_booking_range_too_long( $start, $end ) {
+			foreach ( array( $start, $end ) as $value ) {
+				if ( ! is_scalar( $value ) || strlen( (string) $value ) > 64 ) {
+					return true;
+				}
+			}
+			$start_ts = strtotime( (string) $start );
+			$end_ts   = strtotime( (string) $end );
+			if ( false === $start_ts || false === $end_ts ) {
+				return false;
+			}
+
+			// Whole days only: a return later in the day than the pickup is not an extra day.
+			return floor( abs( $end_ts - $start_ts ) / DAY_IN_SECONDS ) > rbfw_max_booking_range_days();
+		}
+	}
+
+	if ( ! function_exists( 'rbfw_booking_range_message' ) ) {
+		/**
+		 * Customer-facing text for a booking period that is over the limit.
+		 *
+		 * @return string Unescaped.
+		 */
+		function rbfw_booking_range_message() {
+			$days = rbfw_max_booking_range_days();
+
+			return sprintf(
+				/* translators: %d: longest allowed booking period in days. */
+				_n( 'Please choose a booking period of %d day or less.', 'Please choose a booking period of %d days or less.', $days, 'booking-and-rental-manager-for-woocommerce' ),
+				$days
+			);
+		}
+	}
+
+	if ( ! function_exists( 'rbfw_strict_ymd' ) ) {
+		/**
+		 * A real calendar date in Y-m-d form, or '' for anything else.
+		 *
+		 * @param mixed $value Posted date.
+		 *
+		 * @return string
+		 */
+		function rbfw_strict_ymd( $value ) {
+			if ( ! is_string( $value ) || 10 !== strlen( $value ) ) {
+				return '';
+			}
+			$date = DateTime::createFromFormat( '!Y-m-d', $value );
+
+			return ( $date && $date->format( 'Y-m-d' ) === $value ) ? $value : '';
+		}
+	}
+
+	if ( ! function_exists( 'rbfw_ajax_bad_dates' ) ) {
+		/**
+		 * End a public AJAX request whose dates cannot be used.
+		 *
+		 * @param string $message Optional. Unescaped customer-facing text.
+		 *
+		 * @return void
+		 */
+		function rbfw_ajax_bad_dates( $message = '' ) {
+			$message = $message ? $message : __( 'Please select a valid date range.', 'booking-and-rental-manager-for-woocommerce' );
+			wp_send_json_error( array( 'message' => esc_html( $message ) ), 400 );
+		}
+	}
+
+	if ( ! function_exists( 'rbfw_ajax_date_range' ) ) {
+		/**
+		 * Read a posted date range for a public endpoint that works day by day.
+		 *
+		 * Ends the request with a 400 unless both dates are real Y-m-d dates, in
+		 * order, and no further apart than rbfw_max_booking_range_days().
+		 *
+		 * @param string $start_key Request key of the first date.
+		 * @param string $end_key   Request key of the last date.
+		 *
+		 * @return string[] Start and end date, both Y-m-d.
+		 */
+		function rbfw_ajax_date_range( $start_key, $end_key ) {
+			// phpcs:disable WordPress.Security.NonceVerification.Missing -- every caller verifies its nonce first.
+			$start = isset( $_POST[ $start_key ] ) && is_string( $_POST[ $start_key ] ) ? rbfw_strict_ymd( trim( sanitize_text_field( wp_unslash( $_POST[ $start_key ] ) ) ) ) : '';
+			$end   = isset( $_POST[ $end_key ] ) && is_string( $_POST[ $end_key ] ) ? rbfw_strict_ymd( trim( sanitize_text_field( wp_unslash( $_POST[ $end_key ] ) ) ) ) : '';
+			// phpcs:enable WordPress.Security.NonceVerification.Missing
+			if ( '' === $start || '' === $end || $end < $start ) {
+				rbfw_ajax_bad_dates();
+			}
+			if ( rbfw_booking_range_too_long( $start, $end ) ) {
+				rbfw_ajax_bad_dates( rbfw_booking_range_message() );
+			}
+
+			return array( $start, $end );
+		}
+	}
+
+	if ( ! function_exists( 'rbfw_ajax_date_text' ) ) {
+		/**
+		 * Read one posted date or time whose format depends on the calling form.
+		 *
+		 * Ends the request with a 400 when the text is too long to be a date, so the
+		 * caller can parse it more than once at no real cost.
+		 *
+		 * @param string $key     Request key.
+		 * @param string $default Value when the key is absent.
+		 *
+		 * @return string
+		 */
+		function rbfw_ajax_date_text( $key, $default = '' ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- every caller verifies its nonce first.
+			$value = isset( $_POST[ $key ] ) ? sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) : $default;
+			if ( strlen( $value ) > 64 ) {
+				rbfw_ajax_bad_dates();
+			}
+
+			return $value;
+		}
+	}
+
+	if ( ! function_exists( 'rbfw_ajax_clock' ) ) {
+		/**
+		 * Read a posted clock time ("14:30", "2:30 pm"), or '' for anything else.
+		 *
+		 * A time must never carry relative text such as "+50 years", which would move
+		 * the booking away from the dates that were checked.
+		 *
+		 * @param string $key Request key.
+		 *
+		 * @return string
+		 */
+		function rbfw_ajax_clock( $key ) {
+			$value = trim( rbfw_ajax_date_text( $key ) );
+
+			return preg_match( '/^\d{1,2}(:\d{2}){1,2}\s*([ap]\.?m\.?)?$/iD', $value ) ? $value : '';
+		}
+	}
+
 	if ( ! function_exists( 'rbfw_ajax_item_id' ) ) {
 		/**
 		 * Read, sanitise and authorise an item ID posted to a public endpoint.

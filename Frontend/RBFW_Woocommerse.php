@@ -1289,6 +1289,9 @@ if (!class_exists('RBFW_Woocommerce')) {
                 $rbfw_resort              = new RBFW_Resort_Function();
                 $rbfw_checkin_datetime    = isset( $sd_input_data_sabitized['rbfw_start_datetime'] ) ? wp_strip_all_tags( $sd_input_data_sabitized['rbfw_start_datetime'] ) : '';
                 $rbfw_checkout_datetime   = isset( $sd_input_data_sabitized['rbfw_end_datetime'] ) ? wp_strip_all_tags( $sd_input_data_sabitized['rbfw_end_datetime'] ) : '';
+                if ( rbfw_booking_range_too_long( $rbfw_checkin_datetime, $rbfw_checkout_datetime ) ) {
+                    return new WP_Error( 'rbfw_booking_too_long', esc_html( rbfw_booking_range_message() ) );
+                }
                 if ( empty( $rbfw_checkin_datetime ) || empty( $rbfw_checkout_datetime ) || false === strtotime( $rbfw_checkin_datetime ) || false === strtotime( $rbfw_checkout_datetime ) || strtotime( $rbfw_checkin_datetime ) > strtotime( $rbfw_checkout_datetime ) ) {
                     return new WP_Error( 'rbfw_invalid_dates', esc_html__( 'Check-out date/time cannot be earlier than check-in date/time.', 'booking-and-rental-manager-for-woocommerce' ) );
                 }
@@ -1680,11 +1683,18 @@ if (!class_exists('RBFW_Woocommerce')) {
                     $start_date_time = new DateTime();
                 }
                 $total_hours = ($durationType == 'hourly' ? $durationQty : ($durationType == 'daily' ? $durationQty * 24 :($durationType == 'weekly'?$durationQty * 24 * 7: $durationQty * 24 * 30)));
+                if ( $total_hours / 24 > rbfw_max_booking_range_days() ) {
+                    return new WP_Error( 'rbfw_booking_too_long', esc_html( rbfw_booking_range_message() ) );
+                }
 
                 $start_date_time->modify("+$total_hours hours");
                 $end_date = $start_date_time->format('Y-m-d');
                 $end_time = $start_date_time->format('H:i:s');
                 $dropoff_datetime = gmdate('Y-m-d H:i', strtotime($end_date . ' ' . $end_time));
+                // The posted time must not move the end away from the chosen date either.
+                if ( rbfw_booking_range_too_long( $start_date, $end_date ) ) {
+                    return new WP_Error( 'rbfw_booking_too_long', esc_html( rbfw_booking_range_message() ) );
+                }
 
                 $rbfw_pickup_point         = $validated_pickup_point;
                 $rbfw_dropoff_point        = $validated_dropoff_point;
@@ -1817,6 +1827,12 @@ if (!class_exists('RBFW_Woocommerce')) {
 
                 $pickup_datetime           = gmdate( 'Y-m-d H:i', strtotime( $start_date . ' ' . $start_time ) );
                 $dropoff_datetime          = gmdate( 'Y-m-d H:i', strtotime( $end_date . ' ' . $end_time ) );
+                if ( rbfw_booking_range_too_long( $start_date, $end_date ) ) {
+                    return new WP_Error( 'rbfw_booking_too_long', esc_html( rbfw_booking_range_message() ) );
+                }
+                if ( rbfw_booking_range_too_long( $pickup_datetime, $dropoff_datetime ) ) {
+                    return new WP_Error( 'rbfw_booking_too_long', esc_html( rbfw_booking_range_message() ) );
+                }
                 if ( empty( $start_date ) || empty( $end_date ) || false === strtotime( $start_date ) || false === strtotime( $end_date ) || strtotime( $pickup_datetime ) > strtotime( $dropoff_datetime ) || strtotime( $start_date ) > strtotime( $end_date ) ) {
                     return new WP_Error( 'rbfw_invalid_dates', esc_html__( 'Return date/time cannot be earlier than pickup date/time.', 'booking-and-rental-manager-for-woocommerce' ) );
                 }

@@ -3,8 +3,8 @@ global $rbfw;
 
 check_ajax_referer( 'rbfw_check_resort_availibility_action', 'nonce' );
 
-$start_date = isset( $_POST['checkin_date'] ) ? sanitize_text_field( wp_unslash( $_POST['checkin_date'] ) ) : '';
-$end_date   = isset( $_POST['checkout_date'] ) ? sanitize_text_field( wp_unslash( $_POST['checkout_date'] ) ) : '';
+// Real Y-m-d dates, in order and within the longest allowed stay; ends the request otherwise.
+list( $start_date, $end_date ) = rbfw_ajax_date_range( 'checkin_date', 'checkout_date' );
 // Authorise the requested item, not just the nonce: without this the resort
 // availability/pricing table is readable for drafts, private and trashed items.
 $post_id    = rbfw_ajax_item_id( 'post_id' );

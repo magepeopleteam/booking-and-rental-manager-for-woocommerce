@@ -12,7 +12,7 @@ if(isset($_POST['post_id'])){
     // particular item may be read. Authorise the ID before touching its meta.
     $id = rbfw_ajax_item_id( 'post_id' );
 
-    $selected_time = isset($_POST['selected_time']) ? sanitize_text_field(wp_unslash($_POST['selected_time'])) : '';
+    $selected_time = rbfw_ajax_date_text( 'selected_time' );
 
     $is_muffin_template = isset($_POST['is_muffin_template']) ? sanitize_text_field(wp_unslash($_POST['is_muffin_template'])) : '';
 
@@ -23,7 +23,7 @@ if(isset($_POST['post_id'])){
 
     $rbfw_product_id = get_post_meta($id, 'link_wc_product', true) ? get_post_meta($id, 'link_wc_product', true) : $id;
 
-    $selected_date = isset($_POST['selected_date']) ? sanitize_text_field(wp_unslash($_POST['selected_date'])) : '';
+    $selected_date = rbfw_ajax_date_text( 'selected_date' );
 
     // Selected item variation values (Single Day) posted from the booking form; used to
     // cap each rate's available quantity by the chosen size. Nonce is verified above.
