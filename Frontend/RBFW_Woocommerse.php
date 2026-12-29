@@ -1256,16 +1256,11 @@ if (!class_exists('RBFW_Woocommerce')) {
 
             $rbfw_management_info_all = (isset( $sd_input_data_sabitized['rbfw_management_info'] ) && is_array( $sd_input_data_sabitized['rbfw_management_info'] ) ) ? $sd_input_data_sabitized['rbfw_management_info'] : [];
 
-            $rbfw_management_info             = array();
-            if ( ! empty( $rbfw_management_info_all ) ) {
-                foreach ( $rbfw_management_info_all as $key => $value ) {
-                    $management_label = ! empty( $value['label'] ) ? $value['label'] : '';
-                    $is_checked  = ! empty( $value['is_checked'] ) ? $value['is_checked'] : 0;
-                    if ( $is_checked == 'yes' ) {
-                        $rbfw_management_info[ $management_label ] = $is_checked;
-                    }
-                }
-            }
+            /* The resort fee list (label => 'yes'); the other item types build theirs in their
+               own branch below. It comes from the item's stored fees: a Required fee is always
+               charged, an optional one only when the customer ticked it. The posted rows alone
+               used to decide, so a request without them skipped every required fee. */
+            $rbfw_management_info = rbfw_resort_selected_fees( $rbfw_id, $rbfw_management_info_all );
 
 
 
@@ -3547,7 +3542,8 @@ if (!class_exists('RBFW_Woocommerce')) {
             $subtotal_price = $total_room_price + $total_service_price;
 
             foreach ($rbfw_fee_data as $fee){
-                if (isset($rbfw_management_info[$fee['label']]) && $rbfw_management_info[$fee['label']] == "yes") {
+                // A Required fee is charged whatever list the caller passed in.
+                if ( rbfw_fee_is_required( $fee ) || ( isset( $fee['label'], $rbfw_management_info[ $fee['label'] ] ) && $rbfw_management_info[ $fee['label'] ] == "yes" ) ) {
 
                     $price_type = ! empty( $fee['calculation_type'] ) ? $fee['calculation_type'] : 'fixed';
                     $price = ! empty( $fee['amount'] ) ? (float) $fee['amount'] : 0;

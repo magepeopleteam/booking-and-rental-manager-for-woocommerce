@@ -49,6 +49,53 @@ function rbfw_get_enabled_fee_data( $item_id ) {
 }
 
 /**
+ * Whether the shop marked this stored fee row as Required.
+ *
+ * @param mixed $fee One row of rbfw_fee_data.
+ * @return bool
+ */
+function rbfw_fee_is_required( $fee ) {
+	return is_array( $fee ) && isset( $fee['priority'] ) && 'required' === (string) $fee['priority'];
+}
+
+/**
+ * The fees a resort booking is charged, as label => 'yes'.
+ *
+ * Built from the item's stored fees, never from the posted rows alone: a fee marked
+ * Required is always included, an optional one only when the customer ticked it. Posted
+ * labels that match no stored fee are dropped. The booking form posts the rows as
+ * rbfw_management_info[n][label|is_checked] (resort_info.php); leaving them out, or
+ * unticking a required one, must not remove the fee from the price.
+ *
+ * @param int   $item_id     Rental item ID.
+ * @param mixed $posted_rows Posted rbfw_management_info rows (already sanitized).
+ * @return array<string,string>
+ */
+function rbfw_resort_selected_fees( $item_id, $posted_rows ) {
+	$ticked = array();
+	foreach ( (array) $posted_rows as $row ) {
+		if ( is_array( $row ) && isset( $row['label'], $row['is_checked'] ) && is_scalar( $row['label'] ) && 'yes' === $row['is_checked'] ) {
+			$ticked[ (string) $row['label'] ] = true;
+		}
+	}
+
+	$selected = array();
+	foreach ( rbfw_get_enabled_fee_data( $item_id ) as $fee ) {
+		if ( ! is_array( $fee ) || ! isset( $fee['label'] ) || '' === (string) $fee['label'] ) {
+			continue;
+		}
+		$label = (string) $fee['label'];
+		// The posted label went through RBFW_Function::data_sanitize(); accept that form too.
+		$posted_form = class_exists( 'RBFW_Function' ) ? RBFW_Function::data_sanitize( $label ) : $label;
+		if ( rbfw_fee_is_required( $fee ) || isset( $ticked[ $label ] ) || isset( $ticked[ $posted_form ] ) ) {
+			$selected[ $label ] = 'yes';
+		}
+	}
+
+	return $selected;
+}
+
+/**
  * Get active fees for a specific item
  * @param int $item_id
  * @return array
@@ -284,14 +331,11 @@ function rbfw_save_fees_to_order( $item, $cart_item_key, $cart_item, $order ) {
 	}
 }
 
-// Hook the fee functionality into WooCommerce if WooCommerce is active
-if ( class_exists( 'WooCommerce' ) ) {
-	// Add fees to cart item data
-	add_filter( 'woocommerce_add_cart_item_data', 'rbfw_add_fees_to_cart_item', 10, 3 );
-	
-	// Apply fees to product price in cart
-	add_filter( 'woocommerce_cart_item_price', 'rbfw_apply_fees_to_price', 10, 3 );
-	
-	// Save fee information to order
-	add_action( 'woocommerce_checkout_create_order_line_item', 'rbfw_save_fees_to_order', 10, 4 );
-}
+/*
+ * rbfw_add_fees_to_cart_item(), rbfw_apply_fees_to_price() and rbfw_save_fees_to_order()
+ * are no longer hooked. They read the WooCommerce product ID as the rental item ID (the
+ * rental is linked to a separate hidden product, which carries no fee rows) and only
+ * changed the displayed cart price, never the totals. Fees are charged by the cart builder
+ * (RBFW_Woocommerce::rbfw_add_cart_item_func()), which puts them in the line price for
+ * every item type. The functions stay defined for any code that calls them directly.
+ */
