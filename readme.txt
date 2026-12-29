@@ -3,7 +3,7 @@ Contributors: magepeopleteam, aamahin, raselsha, rabiul042
 Plugin link: https://mage-people.com/
 Tags: woocommerce rental, rental booking, booking calendar, car rental, bike rental
 Requires at least: 5.3
-Stable tag: 2.8.12
+Stable tag: 2.8.13
 Tested up to: 7.2
 Requires PHP: 7.0
 License: GPLv2 or later
@@ -223,6 +223,11 @@ Appneck SDK *does not gather any data by default.* The SDK only starts gathering
 Learn more about how [Appsero collects and uses data](https://appneck.com/privacy-policy/).
 
 == Changelog ==
+= 2.8.13 =
+* Security: Improved security hardening.
+* Improvement: Rbfw: Charge required fees on resort bookings server-side.
+* Improvement: Limit the booking period on public booking requests.
+
 = 2.8.12 =
 * Security: Improved security hardening.
 * Fix: Tighten booking checks for rental periods, booking saves and linked products.
