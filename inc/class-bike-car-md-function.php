@@ -159,10 +159,10 @@ if ( ! class_exists( 'RBFW_BikeCarMd_Function' ) ) {
             global $rbfw;
             $post_id = rbfw_ajax_item_id( 'post_id' );
 
-            $start_date = isset($_POST['pickup_date'])?sanitize_text_field(wp_unslash($_POST['pickup_date'])):'';
-            $end_date = isset($_POST['dropoff_date'])?sanitize_text_field(wp_unslash($_POST['dropoff_date'])):'';
-            $star_time = isset($_POST['pickup_time'])?sanitize_text_field(wp_unslash($_POST['pickup_time'])):'';
-            $end_time = isset($_POST['dropoff_time'])?sanitize_text_field(wp_unslash($_POST['dropoff_time'])):'';
+            // Everything below works day by day, so the dates are checked and limited first.
+            list( $start_date, $end_date ) = rbfw_ajax_date_range( 'pickup_date', 'dropoff_date' );
+            $star_time = rbfw_ajax_clock( 'pickup_time' );
+            $end_time  = rbfw_ajax_clock( 'dropoff_time' );
 
             $pickup_datetime = gmdate('Y-m-d H:i', strtotime($start_date . ' ' . $star_time));
             $dropoff_datetime = gmdate('Y-m-d H:i', strtotime($end_date . ' ' . $end_time));
@@ -203,6 +203,7 @@ if ( ! class_exists( 'RBFW_BikeCarMd_Function' ) ) {
                path makes, so the preview and the cart cannot disagree. */
             $rbfw_variation_surcharge = 0.0;
             $variation_notes          = array();
+            $variation_unit_prices    = array();
             if ( isset( $_POST['rbfw_variation_qty'] ) && is_array( $_POST['rbfw_variation_qty'] ) && function_exists( 'rbfw_get_variation_md_surcharge' ) ) {
                 foreach ( wp_unslash( $_POST['rbfw_variation_qty'] ) as $field_id => $values ) {
                     if ( ! is_array( $values ) ) {
@@ -214,7 +215,11 @@ if ( ! class_exists( 'RBFW_BikeCarMd_Function' ) ) {
                         if ( '' === $value_name || $qty <= 0 ) {
                             continue;
                         }
-                        $unit_price                = rbfw_get_variation_md_surcharge( $post_id, $value_name, $pickup_datetime, $dropoff_datetime, $rbfw_enable_time_slot );
+                        // Each value is priced once, however many rows of the request repeat it.
+                        if ( ! isset( $variation_unit_prices[ $value_name ] ) ) {
+                            $variation_unit_prices[ $value_name ] = rbfw_get_variation_md_surcharge( $post_id, $value_name, $pickup_datetime, $dropoff_datetime, $rbfw_enable_time_slot );
+                        }
+                        $unit_price                = $variation_unit_prices[ $value_name ];
                         $rbfw_variation_surcharge += $unit_price * $qty;
                         if ( $unit_price > 0 ) {
                             $variation_notes[] = sprintf(
@@ -377,11 +382,17 @@ if ( ! class_exists( 'RBFW_BikeCarMd_Function' ) ) {
 
             $post_id = rbfw_ajax_item_id( 'post_id' );
 
-            $start_date = isset($_POST['pickup_date'])?sanitize_text_field(wp_unslash($_POST['pickup_date'])):'';
-            $start_time = isset($_POST['pickup_time'])?sanitize_text_field(wp_unslash($_POST['pickup_time'])):'';
+            // This form posts the date as it is displayed, so it is read once and kept as Y-m-d.
+            $start_date    = rbfw_ajax_date_text( 'pickup_date' );
+            $start_date_ts = '' !== $start_date ? strtotime( $start_date ) : false;
+            if ( false === $start_date_ts ) {
+                rbfw_ajax_bad_dates();
+            }
+            $start_date = gmdate( 'Y-m-d', $start_date_ts );
+            $start_time = rbfw_ajax_clock( 'pickup_time' );
 
             $pickup_datetime = gmdate('Y-m-d H:i', strtotime($start_date . ' ' . $start_time));
-            $durationQty = isset($_POST['durationQty'])?sanitize_text_field(wp_unslash($_POST['durationQty'])):'';
+            $durationQty = isset($_POST['durationQty'])?absint(wp_unslash($_POST['durationQty'])):0;
             $durationType = isset($_POST['durationType'])?sanitize_text_field(wp_unslash($_POST['durationType'])):'';
             /*
              * Pluralising by appending a literal "s" to an already-translated word
@@ -394,6 +405,9 @@ if ( ! class_exists( 'RBFW_BikeCarMd_Function' ) ) {
 
             $start_date_time = new DateTime($start_date.' '.$start_time);
             $total_hours = ($durationType == 'hourly' ? $durationQty : ($durationType == 'daily' ? $durationQty * 24 : ($durationType == 'weekly' ? $durationQty * 24 * 7 : $durationQty * 24 * 30)));
+            if ( $total_hours / 24 > rbfw_max_booking_range_days() ) {
+                rbfw_ajax_bad_dates( rbfw_booking_range_message() );
+            }
             $formatted_start_date = $start_date_time->format('Y-m-d');
             $start_date_time->modify("+$total_hours hours");
             $end_date = $start_date_time->format('Y-m-d');

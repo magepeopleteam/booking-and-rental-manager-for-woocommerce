@@ -267,6 +267,9 @@
 
 
 			public function rbfw_check_resort_availibility() {
+				// Checked here as well as in the template, which a theme may override.
+				check_ajax_referer( 'rbfw_check_resort_availibility_action', 'nonce' );
+				rbfw_ajax_date_range( 'checkin_date', 'checkout_date' );
                 include( RBFW_Function::get_template_path( 'template_segment/resort_info.php' ) );
                 wp_die();
 			}
@@ -286,8 +289,7 @@
 				if ( isset( $_POST['checkin_date'] ) && isset( $_POST['checkout_date'] ) ) {
 					global $rbfw;
 					$content       = '';
-					$checkin_date  = isset( $_POST['checkin_date'] ) ? sanitize_text_field( wp_unslash( $_POST['checkin_date'] ) ) : '';
-					$checkout_date = isset( $_POST['checkout_date'] ) ? sanitize_text_field( wp_unslash( $_POST['checkout_date'] ) ) : '';
+					list( $checkin_date, $checkout_date ) = rbfw_ajax_date_range( 'checkin_date', 'checkout_date' );
 					$post_id       = rbfw_ajax_item_id( 'post_id' );
 					$active_tab       = isset( $_POST['active_tab'] ) ?  sanitize_text_field( wp_unslash( $_POST['active_tab'] ) )  : '';
 					$origin     = $checkin_date ? date_create( $checkin_date ) : false;
@@ -428,8 +430,7 @@
 
                 $price         = isset( $_POST['price'] ) ? floatval( wp_unslash( $_POST['price'] ) ) : 0;
                 $total_days    = isset( $_POST['total_days'] ) ? absint( wp_unslash( $_POST['total_days'] ) ) : 0;
-                $checkout_date = isset( $_POST['checkout_date'] ) ? sanitize_text_field( wp_unslash( $_POST['checkout_date'] ) ) : '';
-                $checkin_date  = isset( $_POST['checkin_date'] ) ? sanitize_text_field( wp_unslash( $_POST['checkin_date'] ) ) : '';
+                list( $checkin_date, $checkout_date ) = rbfw_ajax_date_range( 'checkin_date', 'checkout_date' );
                 $room_type     = isset( $_POST['room_type'] ) ? sanitize_text_field( wp_unslash( $_POST['room_type'] ) ) : '';
                 $active_tab    = isset( $_POST['active_tab'] ) ? sanitize_text_field( wp_unslash( $_POST['active_tab'] ) ) : '';
 

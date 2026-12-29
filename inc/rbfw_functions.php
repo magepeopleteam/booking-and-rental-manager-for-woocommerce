@@ -2194,6 +2194,10 @@ function rbfw_timely_available_quantity_updated( $post_id, $start_date, $start_t
 		if ( empty( $post_id ) || empty( $start_date ) || empty( $end_date ) || empty( $service ) ) {
 			return;
 		}
+		// Longer than a booking may last: nothing to offer, and too long to walk day by day.
+		if ( rbfw_booking_range_too_long( $start_date, $end_date ) ) {
+			return 0;
+		}
 		$service_stock  = 0;
 		$rbfw_inventory = get_post_meta( $post_id, 'rbfw_inventory', true );
 		// Start: Get Date Range
@@ -4204,8 +4208,11 @@ add_action( 'woocommerce_thankyou', 'rbfw_update_order_status' );add_action( 'wo
 		check_ajax_referer( 'rbfw_location_stock_info_action', 'nonce' );
 
 		$post_id    = rbfw_ajax_item_id( 'post_id', false );
-		$start_date = isset( $_POST['start_date'] ) ? sanitize_text_field( wp_unslash( $_POST['start_date'] ) ) : '';
-		$end_date   = isset( $_POST['end_date'] ) ? sanitize_text_field( wp_unslash( $_POST['end_date'] ) ) : '';
+		$start_date = rbfw_ajax_date_text( 'start_date' );
+		$end_date   = rbfw_ajax_date_text( 'end_date' );
+		if ( '' !== $start_date && '' !== $end_date && rbfw_booking_range_too_long( $start_date, $end_date ) ) {
+			rbfw_ajax_bad_dates( rbfw_booking_range_message() );
+		}
 
 		$conf = $post_id ? rbfw_get_location_inventory( $post_id ) : array();
 		if ( empty( $conf ) ) {
@@ -4614,6 +4621,12 @@ function rbfw_md_duration_price_calculation($post_id = 0, $pickup_datetime = 0, 
 function rbfw_md_duration_price_calculation_raw($post_id = 0, $pickup_datetime = 0, $dropoff_datetime = 0, $start_date = '', $end_date = '', $star_time = '', $end_time = '', $rbfw_enable_time_slot = '') {
     global $rbfw;
 
+    // Longer than a booking may last. The booking paths refuse it with a message before
+    // pricing; this keeps any other caller from walking the range day by day.
+    if ( rbfw_booking_range_too_long( $pickup_datetime, $dropoff_datetime ) || rbfw_booking_range_too_long( $start_date, $end_date ) ) {
+        return ['duration_price' => 0, 'total_days' => 0, 'actual_days' => 0, 'hours' => 0, 'pricing_applied' => 'No'];
+    }
+
     $Book_dates_array = getAllDates($pickup_datetime, $dropoff_datetime);
     $rbfw_enable_daily_rate = get_post_meta($post_id, 'rbfw_enable_daily_rate', true);
     $rbfw_enable_hourly_rate = get_post_meta($post_id, 'rbfw_enable_hourly_rate', true);
@@ -4828,6 +4841,7 @@ function rbfw_md_duration_price_calculation_raw($post_id = 0, $pickup_datetime =
 
 
 
+    $start_date_ts = strtotime($start_date);
     for ($i = 0; $i < $total_days; $i++) {
         if (!(is_plugin_active('multi-day-price-saver-addon-for-wprently/additional-day-price.php') && !empty($rbfw_md_data_mds)) && is_plugin_active('tiered-pricing-addon-wprently/tiered-pricing-addon.php') && (!(empty($rbfw_tiered_pricing)))) {
             if ($rbfw_tiered_pricing_daily = check_rbfw_tiered_pricing($i, $rbfw_tiered_pricing)) {
@@ -4837,7 +4851,7 @@ function rbfw_md_duration_price_calculation_raw($post_id = 0, $pickup_datetime =
 
        // echo $rbfw_daily_rate;
 
-        $day = strtolower(gmdate('D', strtotime("+$i day", strtotime($start_date))));
+        $day = strtolower(gmdate('D', strtotime("+$i day", $start_date_ts)));
         $duration_price += rbfw_calculate_day_price(
             $i, $post_id, $Book_dates_array, $day, $start_date, $end_date, $pickup_datetime, $dropoff_datetime,
             $total_days, $hours, $rbfw_daily_rate, $rbfw_hourly_rate, $rbfw_enable_daily_rate,

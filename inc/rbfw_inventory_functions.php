@@ -408,6 +408,11 @@ function rbfw_get_multiple_date_available_qty($post_id, $start_date, $end_date, 
         return;
     }
 
+    // Longer than a booking may last: nothing to offer, and too long to walk day by day.
+    if ( rbfw_booking_range_too_long( $start_date, $end_date ) ) {
+        return array( 'remaining_stock' => 0, 'extra_service_instock' => array(), 'service_stock' => array(), 'variant_instock' => array() );
+    }
+
     $rbfw_enable_variations_raw = get_post_meta( $post_id, 'rbfw_enable_variations', true );
     $rbfw_enable_variations = $rbfw_enable_variations_raw ? $rbfw_enable_variations_raw : 'no';
     $rbfw_variations_stock = rbfw_get_variations_stock($post_id);
@@ -421,8 +426,9 @@ function rbfw_get_multiple_date_available_qty($post_id, $start_date, $end_date, 
 
 
     $date_range = [];
+    $range_end  = strtotime($end_date);
 
-    for ($currentDate = strtotime($start_date); $currentDate <= strtotime($end_date); $currentDate += (86400)) {
+    for ($currentDate = strtotime($start_date); $currentDate <= $range_end; $currentDate += (86400)) {
         $date = gmdate('d-m-Y', $currentDate);
         $date_range[] = $date;
     }
@@ -604,10 +610,16 @@ function rbfw_get_multi_items_available_qty($post_id, $start_date, $end_date, $t
         return;
     }
 
+    // Longer than a booking may last: nothing to offer, and too long to walk day by day.
+    if ( rbfw_booking_range_too_long( $start_date, $end_date ) ) {
+        return array( 'extra_service_instock' => array(), 'service_stock' => array() );
+    }
+
     $rbfw_inventory = get_post_meta($post_id, 'rbfw_inventory', true);
     $date_range = [];
+    $range_end  = strtotime($end_date);
 
-    for ($currentDate = strtotime($start_date); $currentDate <= strtotime($end_date); $currentDate += (86400)) {
+    for ($currentDate = strtotime($start_date); $currentDate <= $range_end; $currentDate += (86400)) {
         $date = gmdate('d-m-Y', $currentDate);
         $date_range[] = $date;
     }

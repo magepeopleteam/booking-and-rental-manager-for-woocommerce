@@ -173,6 +173,13 @@ jQuery(document).on('click','.rbfw_chk_availability_btn',function(e) {
                     jQuery('.rbfw_room_price_category_tabs').html(response);
                 }
 
+            },
+            error: function (xhr) {
+                jQuery('.rbfw-availability-loader').hide();
+                var data = xhr && xhr.responseJSON ? xhr.responseJSON.data : null;
+                if (data && data.message) {
+                    jQuery('.rbfw_room_price_category_details').empty().append(jQuery('<div class="min_max_day_notice"></div>').text(data.message));
+                }
             }
         });
 });

@@ -91,9 +91,12 @@
      *     @type bool   $varies    True when the daily rate is not the same every day.
      *     @type string $applied   '', 'sessional', 'mds' or 'tp'.
      * }
-     *     Null when the item has no such room type.
+     *     Null when the item has no such room type or the stay is over the longest allowed period.
      */
     function rbfw_resort_room_stay_price( $post_id, $room_type, $category, $checkin_date, $checkout_date ) {
+        if ( rbfw_booking_range_too_long( $checkin_date, $checkout_date ) ) {
+            return null;
+        }
         $rooms = get_post_meta( $post_id, 'rbfw_resort_room_data', true );
         $rooms = is_array( $rooms ) ? $rooms : array();
         $rate_key = ( 'daylong' === $category ) ? 'rbfw_room_daylong_rate' : 'rbfw_room_daynight_rate';

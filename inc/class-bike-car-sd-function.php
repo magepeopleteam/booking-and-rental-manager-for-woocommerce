@@ -53,10 +53,12 @@
 
 				// A valid nonce is not authorisation: verify the caller may read this item.
 				$post_id = rbfw_ajax_item_id( 'post_id', false );
-				$date    = isset( $_POST['selected_date'] ) ? sanitize_text_field( wp_unslash( $_POST['selected_date'] ) ) : '';
+				$date    = rbfw_ajax_date_text( 'selected_date' );
 				$times   = ( isset( $_POST['times'] ) && is_array( $_POST['times'] ) )
 					? array_map( 'sanitize_text_field', wp_unslash( $_POST['times'] ) )
 					: array();
+				// Stock is worked out per slot: real clock times only, each once, and no more than a day of 5-minute slots.
+				$times = array_slice( array_unique( array_filter( $times, array( 'RBFW_Function', 'is_valid_time_slot_string' ) ) ), 0, 288 );
 
 				if ( ! $post_id || '' === $date || empty( $times ) ) {
 					wp_send_json_success( array( 'avail' => array() ) );
@@ -463,7 +465,7 @@
 
 				if ( isset( $_POST['post_id'] ) ) {
 					$id                 = rbfw_ajax_item_id( 'post_id' );
-					$selected_date      = isset( $_POST['selected_date'] ) ? sanitize_text_field( wp_unslash( $_POST['selected_date'] ) ) : '';
+					$selected_date      = rbfw_ajax_date_text( 'selected_date' );
 					$is_muffin_template = isset( $_POST['is_muffin_template'] ) ? sanitize_text_field( wp_unslash( $_POST['is_muffin_template'] ) ) : '';
 					$time_slot_switch   = isset( $_POST['time_slot_switch'] ) ? sanitize_text_field( wp_unslash( $_POST['time_slot_switch'] ) ) : '';
                     include( RBFW_Function::get_template_path( 'template_segment/single_day_info.php' ) );
@@ -579,7 +581,7 @@
                 check_ajax_referer( 'particular_time_date_dependent_action', 'nonce' );
 
 				$post_id           = rbfw_ajax_item_id( 'post_id' );
-				$selected_date     = isset( $_POST['selected_date'] ) ? sanitize_text_field( wp_unslash( $_POST['selected_date'] ) ) : '';
+				$selected_date     = rbfw_ajax_date_text( 'selected_date' );
 				$type              = isset( $_POST['type'] ) ? sanitize_text_field( wp_unslash( $_POST['type'] ) ) : '';
 				$selector          = ( isset( $_POST['selector'] ) && sanitize_text_field( wp_unslash( $_POST['selector'] ) ) ) ? sanitize_text_field( wp_unslash( $_POST['selector'] ) ) : '.rbfw-select.rbfw-time-price.pickup_time';
 				$times_particulars = rbfw_get_available_times_particulars( $post_id, $selected_date, $type, $selector );
@@ -596,7 +598,7 @@
 				check_ajax_referer( 'rbfw_bikecarsd_sold_out_times_action', 'nonce' );
 
 				$post_id       = rbfw_ajax_item_id( 'post_id', false );
-				$selected_date = isset( $_POST['selected_date'] ) ? sanitize_text_field( wp_unslash( $_POST['selected_date'] ) ) : '';
+				$selected_date = rbfw_ajax_date_text( 'selected_date' );
 
 				$sold_out_times = array();
 				if ( $post_id && $selected_date ) {
@@ -613,9 +615,9 @@
                 check_ajax_referer( 'rbfw_service_type_timely_stock_action', 'nonce' );
 
 				$post_id                  = rbfw_ajax_item_id( 'post_id' );
-				$start_date               = isset( $_POST['rbfw_bikecarsd_selected_date'] ) ? sanitize_text_field( wp_unslash( $_POST['rbfw_bikecarsd_selected_date'] ) ) : '';
+				$start_date               = rbfw_ajax_date_text( 'rbfw_bikecarsd_selected_date' );
 				$enable_specific_duration = isset( $_POST['enable_specific_duration'] ) ? sanitize_text_field( wp_unslash( $_POST['enable_specific_duration'] ) ) : '';
-				$start_time               = isset( $_POST['pickup_time'] ) ? sanitize_text_field( wp_unslash( $_POST['pickup_time'] ) ) : '00:00';
+				$start_time               = rbfw_ajax_date_text( 'pickup_time', '00:00' );
 				$rbfw_bike_car_sd_data    = get_post_meta( $post_id, 'rbfw_bike_car_sd_data', true ) ? get_post_meta( $post_id, 'rbfw_bike_car_sd_data', true ) : [];
                 $sd_service_info = [];
                 foreach ( $rbfw_bike_car_sd_data as $value ) {

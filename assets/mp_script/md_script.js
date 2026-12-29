@@ -2419,6 +2419,13 @@ function rbfw_bikecarmd_ajax_price_calculation(stock_no_effect){
             var $wrapper = jQuery('.rbfw_bike_car_md_item_wrapper');
             $wrapper.removeClass('rbfw_loader_in');
             $wrapper.children('i.fa-spinner').remove();
+            // Dates the server refused, e.g. a booking period over the limit.
+            var data = xhr && xhr.responseJSON ? xhr.responseJSON.data : null;
+            if (data && data.message) {
+                jQuery('.rbfw_nia_notice').remove();
+                jQuery('<div class="rbfw_nia_notice mps_alert_warning"></div>').text(data.message).insertBefore('button.rbfw_bikecarmd_book_now_btn');
+                jQuery('button.rbfw_bikecarmd_book_now_btn').attr('disabled', true);
+            }
         }
     });
 }
